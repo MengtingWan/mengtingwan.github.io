@@ -1,0 +1,38 @@
+/* The names of periods sit above the record count, not on top of it. */
+#eras {display:none}
+main.chronology:not(.touring,.home-view) #eras {
+  display:block;position:absolute;inset:0 0 auto;height:15px;pointer-events:none;z-index:1
+}
+#eras span {
+  position:absolute;top:0;height:14px;overflow:hidden;white-space:nowrap;
+  padding-left:5px;border-left:1px solid #b89f7699;font:500 10.5px/13px var(--display);color:#8a7a62
+}
+#eras span:first-child {border-left-color:transparent;padding-left:0}
+#eras .current {color:var(--copper);font-weight:650}
+main.chronology:not(.touring,.home-view) #time #cursor {top:15px}
+
+/* Italy's states. Their inks are set in focus.css. */
+#italian-states {mix-blend-mode:multiply;fill-rule:evenodd;stroke-linejoin:round}
+#italian-states path {vector-effect:non-scaling-stroke}
+#state-names {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#state-names span {
+  position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;
+  font-family:var(--display);font-weight:600;line-height:1.22;letter-spacing:.12em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--ink) 38%,#2c2015);
+  text-shadow:0 0 2px #fff6dc,0 0 4px #fff6dc,0 0 7px #fff6dcb0
+}
+.states-named :is(.sardinia,.corsica,.sicily) {display:none}
+.close-scale .ornament {opacity:0}
+#landmarks .water {color:#57412d}
+#landmarks .water[aria-pressed=true] {background:none;outline:none;box-shadow:none}
+#landmarks .water[aria-pressed=true] svg {display:none}
+/* The Jacopo view shares the paper dock used everywhere else. */
+main.home-view #time {background:var(--paper);color:var(--ink);border-color:var(--rule)}
+main.home-view #time :is(#period,#ticks span,#clock-speed,output) {color:var(--ink)}
+main.home-view #time #toggle {background:var(--copper);color:var(--paper)}
+main.home-view #time #cursor {background:var(--copper);box-shadow:none}
+@media (max-width:865px) and (max-height:630px) {main.home-view #time #plot {display:none!important}}
+main.home-view #time #cursor:after {background:var(--copper);border-color:var(--paper)}
+#trend .renaissance {fill:#a8763a;opacity:.13}
+#eras .aside {font-style:italic;opacity:.75}
+#city-list h3 {margin:22px 0 4px;padding-top:12px;border-top:2px solid var(--rule);font:600 13px var(--display);color:var(--muted)}

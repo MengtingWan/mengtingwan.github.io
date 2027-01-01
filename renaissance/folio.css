@@ -1,0 +1,472 @@
+/* The visual language of the atlas.
+   The map is a tinted engraving in a graduated frame. The header and the time scale are
+   its binding: dark leather with gold lettering. Everything you read is a sheet of parchment.
+
+   Three voices. Cardo, after the type Aldus Manutius printed with in Venice in the 1490s,
+   carries titles and accounts. Alegreya Sans, drawn with a pen's rhythm, names places and
+   labels controls. Figures line up in tables and hang below the line in running text. */
+@font-face {font-family:"Cardo";src:url(cardo.woff2);font-display:swap}
+@font-face {font-family:"Cardo";font-style:italic;src:url(cardo-italic.woff2);font-display:swap}
+@font-face {font-family:"Cardo";font-weight:700;src:url(cardo-bold.woff2);font-display:swap}
+@font-face {font-family:"Cardo Zh";src:url(cardo.woff2);font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+@font-face {font-family:"Cardo Zh";font-style:italic;src:url(cardo-italic.woff2);font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+@font-face {font-family:"Cardo Zh";font-weight:700;src:url(cardo-bold.woff2);font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+@font-face {font-family:"Alegreya Sans";font-weight:400;src:url(alegreya-sans-regular.woff2);size-adjust:110%;font-display:swap}
+@font-face {font-family:"Alegreya Sans";font-weight:500 600;src:url(alegreya-sans-medium.woff2);size-adjust:110%;font-display:swap}
+@font-face {font-family:"Alegreya Sans";font-weight:700 800;src:url(alegreya-sans-bold.woff2);size-adjust:110%;font-display:swap}
+@font-face {font-family:"Alegreya Sans Zh";font-weight:400;src:url(alegreya-sans-regular.woff2);size-adjust:110%;font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+@font-face {font-family:"Alegreya Sans Zh";font-weight:500 600;src:url(alegreya-sans-medium.woff2);size-adjust:110%;font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+@font-face {font-family:"Alegreya Sans Zh";font-weight:700 800;src:url(alegreya-sans-bold.woff2);size-adjust:110%;font-display:swap;unicode-range:U+0020-00B6,U+00B8-024F,U+2013}
+/* In Chinese, weight changes the hand. Regular is Zhuque Fangsong, recut from a type issued in
+   1932. Bold is Huiwen Mincho, taken from printed pages, with the ink still in its edges.
+   It covers the characters only: punctuation stays with Zhuque, which spaces it better. */
+@font-face {font-family:Ming;font-weight:400;src:url(zhuque.woff2);font-display:swap}
+@font-face {font-family:Ming;font-weight:700;src:url(zhuque.woff2);font-display:swap}
+@font-face {font-family:Ming;font-weight:700;src:url(huiwen.woff2);font-display:swap;unicode-range:U+4E00-9FFF;ascent-override:88%;descent-override:12%}
+@font-face {font-family:Zhuque;src:url(zhuque.woff2);font-display:swap}
+:root {
+  --title:Cardo,"Iowan Old Style",Palatino,serif;
+  --read:var(--title);
+  --paper:#f3e8cf;--sheet:#f8f0dc;--ink:#2c2219;--muted:#6b5b45;--rule:#5d432842;--copper:#8c2f1f;
+  --night:#2a1b15;--gold:#c79f5b;
+  --shadow:0 1px 2px #2c1b0f40,0 6px 18px #2c1b0f2e
+}
+body {background:#2a1b15}
+a {color:#6b3a1f;text-decoration-color:#8a683c80}
+a:hover {color:var(--copper)}
+dialog::backdrop {background:#1a0f0ab8}
+
+/* The binding. */
+header,#time {
+  --paper:#2a1b15;--ink:#efe2c6;--muted:#b7a284;--rule:#c79f5b38;--copper:#dcb672;--sheet:#35231b;
+  color:var(--ink)
+}
+header {
+  background:var(--night);border:0;
+  box-shadow:inset 0 -1px #00000080,inset 0 -4px var(--night),inset 0 -5px #c79f5b70
+}
+header h1 {font-family:var(--title);font-weight:700;line-height:1;letter-spacing:.005em;color:#f3e7cc}
+@media (min-width:866px) and (min-height:561px) {
+  header {height:56px}
+  header h1 {font-size:24px}
+}
+header .lily {color:var(--gold)}
+#map-switches strong {font-weight:600;letter-spacing:.13em}
+#map-switches input+span svg {display:none}
+#map-switches label {gap:9px;padding-left:5px;color:var(--muted)}
+#map-switches input,#map-switches input:checked {
+  width:9px;height:9px;border:1px solid var(--gold);border-radius:0;background:transparent;rotate:45deg
+}
+#map-switches input:checked {background:var(--gold);box-shadow:inset 0 0 0 1px var(--night)}
+#map-switches input:checked::after {display:none}
+#map-switches label:has(:enabled):hover,header button:enabled:hover,#clock-speed:hover {background:none;color:var(--copper)}
+#map-switches .layer-hint {--ink:#2c2219;--muted:#6b5b45;background:#f8f0dc;border-color:#8a683c;border-radius:0}
+
+main:not(.x) #time,main.chronology:not(.touring,.home-view) #time,main:not(.touring,.home-view) #time {
+  background:var(--night);color:var(--ink);border:0;box-shadow:inset 0 1px #00000080,inset 0 4px var(--night),inset 0 5px #c79f5b70
+}
+main:not(.x) #date output {font:700 30px/1 var(--title);letter-spacing:.01em;color:#f3e7cc;font-variant-numeric:lining-nums tabular-nums}
+#time #topics nav button {border-radius:0;font-weight:500;color:var(--muted)}
+#time #topics nav button:hover {background:none;color:var(--ink)}
+#time #topics nav button[aria-pressed=true] {background:none;color:var(--ink);box-shadow:inset 0 -2px var(--subject)}
+#topics [data-layer=society] {--subject:#8fb2c4}
+#topics [data-layer=industry] {--subject:#d9aa5c}
+#topics [data-layer=arts] {--subject:#d98a6b}
+#topics [data-layer=tech] {--subject:#8dbba4}
+#topics [data-layer=politics] {--subject:#b9a0cc}
+#topics [data-layer=all] {--subject:var(--gold)}
+main:not(.touring,.home-view) #toggle,main.touring #toggle,main.home-view #time #toggle {
+  background:linear-gradient(#d9b571,#b98c45);color:#2a1b15;border-radius:2px;
+  box-shadow:inset 0 0 0 1px #f0d59a80,0 0 0 1px #120a07
+}
+main:not(.touring,.home-view) #toggle:hover,main.touring #toggle:hover {background:linear-gradient(#e6c584,#c79a50)}
+main.touring #toggle {border-radius:50%}
+main:not(.touring,.home-view) #time .playback button:not(#toggle):hover {background:none}
+#eras span {font:italic 400 13px/14px var(--title);color:var(--muted);border-left-color:#c79f5b60}
+#eras .current {font-weight:700;color:var(--copper)}
+#trend .renaissance {fill:#c79f5b;opacity:.09}
+#time #preview {background:#f8f0dc;color:#2c2219;border-radius:0}
+
+/* Sheets of parchment. */
+aside,#layer-guide,dialog,#city-view,#toolbar,#tourbar,#cartouche,#beat-card,#scene :is(#zoom,#extent,#map-key),#guide-pin,#guide-partner {
+  background-image:url(skin.webp);background-size:640px;border-radius:0
+}
+aside,#layer-guide,dialog,#toolbar,#tourbar {background-color:var(--paper)}
+#city-overview {background:#ecdfc199}
+:is(#detail,#layer-guide,dialog,#cartouche) :is(h2,h3),#place-name,#guide-title,#guide-picker,#city-picker,#cartouche strong,.afterword {
+  font-family:var(--title);font-weight:700;letter-spacing:0
+}
+
+/* The map, a hand-colored plate. */
+#neatline {position:absolute;z-index:3;inset:0;width:100%;height:100%;pointer-events:none}
+#neatline .ground {fill:#f1e4c6;fill-rule:evenodd}
+#neatline .degrees {fill:#4a3524}
+#neatline .edge {fill:none;stroke:#4a3524;stroke-width:1}
+#scene::after {inset:9px;border:0;box-shadow:inset 0 0 60px #6e49172e}
+.settlement {opacity:.92}
+.marker>.settlement {--weathering:sepia(.35) saturate(.75)}
+#climate-wash {opacity:.55}
+#scene :is(#zoom,#extent,#map-key) {background-color:#f8f0dc;border:1px solid #8a683c;box-shadow:0 0 0 2px #f8f0dc,0 0 0 3px #8a683c80,var(--shadow)}
+#scene #extent {padding:0;gap:0}
+#scene #extent button {border-radius:0;font:700 16px/1 var(--title);padding:8px 14px}
+#scene #extent [aria-pressed=true] {background:#2c2219;color:#f3e7cc;box-shadow:none}
+main {--pad:26px}
+
+/* Panels share one order: picture, title, place and date, the account, then the details. */
+aside {box-shadow:-6px 0 14px #2c1b0f33;border-color:#8a683c}
+#place-name {font-size:19px}
+#detail h2,.touring #detail h2 {font:700 30px/1.06 var(--title);letter-spacing:0;text-wrap:balance}
+#guide-title {font-size:26px;line-height:1.1}
+#guide-picker {font-size:20px}
+#guide-heading {font:700 12px/1 var(--display);letter-spacing:.13em}
+.topic {letter-spacing:.02em;font-weight:600}
+.topic time {font:700 18px/1 var(--title);color:var(--ink);font-variant-numeric:lining-nums}
+article p {color:#3f3324}
+#up-next,#continuation .thread,.thread-return {background-color:#e7d8b6}
+#up-next strong,#continuation .thread strong {font-family:var(--title)}
+.artwork img,.plate img {filter:sepia(.12)}
+.artwork {border-bottom:1px solid #8a683c}
+#city-view,dialog {border:1px solid #8a683c;box-shadow:0 0 0 5px var(--paper),0 0 0 6px #8a683c,0 24px 70px #0f0704b8}
+#city-picker {font-size:30px;line-height:1.15;field-sizing:content;max-width:60%;padding-right:26px}
+#city-heading {font:600 11px/1 var(--display)!important;letter-spacing:.13em}
+#city-list time {font:700 17px/1 var(--title);color:var(--muted);min-width:44px;font-variant-numeric:lining-nums}
+#city-list summary {font-size:15px}
+#city-play {background:linear-gradient(#d9b571,#b98c45);color:#2a1b15;border:0;box-shadow:inset 0 0 0 1px #f0d59a80,0 0 0 1px #5d432880}
+#city-play:hover {background:linear-gradient(#e6c584,#c79a50);color:#2a1b15}
+:is(.touring,.home-view) .marker.selected b {font-family:var(--display)}
+#time #resolution button[aria-pressed=true] {background:var(--gold);color:#2a1b15;box-shadow:none}
+#tourbar select,#tourbar button {color:var(--copper)}
+.marker.pop b,.destination:not(.reference) b {background:#f8f0dc;color:#2c2219;text-shadow:none;box-shadow:0 0 0 1px #8a683c}
+.marker.pop.selected b {background:#2a1b15;color:#f3e7cc}
+
+.plate-figure {margin:0;border-bottom:1px solid #8a683c}
+.plate-figure img {display:block;width:100%;height:clamp(120px,23vh,230px);object-fit:cover;filter:sepia(.12)}
+.plate-figure figcaption {padding:7px 20px 8px;background:var(--paper);font:italic 400 14px/1.3 var(--title);color:var(--muted)}
+.plate-figure figcaption .source {font:inherit;color:inherit;border:0;text-decoration:none}
+.plate-figure figcaption .source:hover {color:var(--copper);text-decoration:underline}
+.plate-figure figcaption svg {display:none}
+#city-overview .plate-figure img {height:auto;max-height:240px}
+#guide-plate .plate-figure {border:0}
+#guide-plate .plate-figure img {height:auto;max-height:170px}
+#guide-plate .plate-figure figcaption {padding-inline:0}
+@media (max-width:865px) {
+  #detail .plate-figure {float:right;width:38%;margin:14px 16px 8px 12px;border:1px solid #8a683c}
+  #detail .plate-figure img {height:auto;max-height:130px}
+  #detail .plate-figure figcaption {padding:4px 7px;font-size:12px}
+}
+
+/* The title page. It leaves when the clock starts. */
+#cartouche {display:none}
+.opening #cartouche {
+  display:block;position:absolute;z-index:4;inset:0;margin:auto;width:min(560px,calc(100% - 56px));height:max-content;
+  padding:38px 48px 36px;text-align:center;background-color:#f8f0dc;color:#2c2219;
+  border:1px solid #8a683c;outline:1px solid #8a683c90;outline-offset:-8px;
+  box-shadow:0 0 0 4px #f8f0dc,0 0 0 5px #8a683c,0 24px 60px #2c1b0f80
+}
+#cartouche h2 {font:700 clamp(34px,5.2cqw,52px)/1 var(--title);letter-spacing:.01em}
+#cartouche h2::after {content:"1300 \2013  1633";display:block;margin-top:12px;font:italic 400 24px/1 var(--title);color:var(--copper);letter-spacing:.03em}
+#cartouche p {margin:18px auto 20px;max-width:430px;font:400 19px/1.42 var(--title);color:#4a3b29;text-wrap:balance}
+#cartouche small {display:block;margin:-8px 0 20px;font:500 14.5px/1.4 var(--display);color:var(--muted)}
+#cartouche div {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#cartouche button {padding:12px 20px;font:600 15px/1.2 var(--display);border:1px solid #8a683c;color:#2c2219}
+#cartouche button:hover {background:#ecdfc1}
+#cartouche #begin-music {background:linear-gradient(#d9b571,#b98c45);box-shadow:inset 0 0 0 1px #f0d59a80}
+#cartouche #begin-music:hover {background:linear-gradient(#e6c584,#c79a50)}
+#cartouche #explore {margin:16px auto 0;padding:4px 8px;border:0;font:italic 400 17px/1.2 var(--title);color:var(--muted)}
+#cartouche #explore:hover {background:none;color:var(--copper);text-decoration:underline;text-underline-offset:3px}
+#scene:has(#cartouche:not([hidden])) #map {transition:filter .8s}
+.opening #scene:has(#cartouche:not([hidden])) #map {filter:sepia(.3) brightness(.9)}
+.opening #scene:has(#cartouche:not([hidden])) :is(#zoom,#extent,#scale,#map-key) {visibility:hidden}
+@container landscape (max-height:430px) {
+  .opening #cartouche {padding:20px 26px}
+  #cartouche h2 {font-size:28px}
+  #cartouche h2::after {font-size:17px;margin-top:6px}
+  #cartouche p {font-size:15px;margin:10px auto 14px}
+  #cartouche button {padding:8px 14px;font-size:13px}
+}
+
+#music-toggle {width:32px;height:28px;padding:0;color:#cdb78c;justify-self:center;grid-area:3/2}
+#music-toggle svg {width:19px;height:19px}
+#music-toggle[aria-pressed=true] {color:#f0c766}
+#music-credits p {font-size:12.5px;line-height:1.4;margin:5px 0}
+
+/* One row for the title and its tools, the layers below, on narrow screens. */
+.tools {display:flex;align-items:center;gap:4px;flex:none}
+@media (max-width:865px) {.tools {grid-area:1/2;justify-self:end}}
+@media (max-width:865px),(max-height:560px) {
+  #scene #zoom,.subject-map #scene #zoom {margin:7px}
+  #scene #extent,.subject-map #scene #extent {margin:7px}
+  #scene #extent button {font-size:14px;padding:6px 10px}
+}
+
+/* Chinese has no italic, so the change of hand carries what italic does in English. */
+:root:lang(zh) {
+  --title:"Cardo Zh",Ming,"Songti SC",serif;--read:"Cardo Zh",Ming,"Songti SC",serif;
+  --display:"Alegreya Sans Zh","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-synthesis:none
+}
+:root:lang(zh) body * {font-style:normal;font-variant-numeric:lining-nums}
+:root:lang(zh) :is(.headline,#guide-title,#detail h2,#detail h3,#city-picker,#cartouche h2,dialog h2) {letter-spacing:.04em;line-height:1.28;text-wrap:balance}
+:root:lang(zh) header h1 {letter-spacing:.12em}
+:root:lang(zh) .headline {font-size:25px;margin-top:6px}
+:root:lang(zh) .major .headline {font-size:27px}
+:root:lang(zh) #beat-card .caption-text {font-size:15px;line-height:1.7;margin-top:6px}
+:root:lang(zh) .in-power {font-size:15px;line-height:1.4}
+:root:lang(zh) :is(#detail article>p,#guide-text,#city-list p,.city-facts p) {font-size:16px;line-height:1.85;text-wrap:wrap;text-align:justify}
+:root:lang(zh) :is(.what,#guide-heading) {letter-spacing:.22em}
+:root:lang(zh) .when {font-size:16px}
+:root:lang(zh) .plate-label {font-size:13px}
+:root:lang(zh) #cartouche h2 {font-size:clamp(40px,6.4cqw,64px);letter-spacing:.2em;margin-right:-.2em}
+:root:lang(zh) #cartouche h2::after {content:"意大利文艺复兴 · 1300–1633";margin:16px .2em 0 0;font-size:20px;letter-spacing:.14em}
+:root:lang(zh) #detail .actors {font-size:15px;line-height:1.6;text-align:start}
+:root:lang(zh) #cartouche p {white-space:pre-line;font-size:19px;line-height:1.95;letter-spacing:.06em;max-width:none;text-wrap:wrap}
+:root:lang(zh) .landmark[data-sea] {font:34px/1 var(--title);letter-spacing:.36em;color:#3f6266;white-space:nowrap}
+:root:lang(zh) #state-names span {letter-spacing:.16em}
+#language {height:32px;padding:0 9px;font:500 13px/1 var(--display);color:var(--ink);white-space:nowrap;border:1px solid var(--rule)}
+#language:hover {color:var(--copper);border-color:var(--gold)}
+
+/* Accounts are set as a page of a book. */
+:is(#detail article>p,#guide-text,#city-list p,.city-facts p) {font:400 17.5px/1.5 var(--read);color:#33281b;font-variant-numeric:oldstyle-nums;text-wrap:pretty;hanging-punctuation:first}
+#detail article>p {margin:14px 0}
+.maker {font:italic 400 18px/1.3 var(--title);color:var(--muted)}
+:root:lang(en) #detail article>:is(h3,.maker,.actors)+p:not(.actors,.look,[style*=initial])::first-letter {
+  float:left;font:700 60px/.76 var(--title);color:var(--copper);padding:6px 8px 0 0
+}
+#detail .actors {font:italic 400 17px/1.35 var(--title);color:var(--muted);margin:8px 0 0}
+#beat-card .caption-text {font:400 15.5px/1.34 var(--read);font-variant-numeric:oldstyle-nums}
+#detail h3 {font:700 29px/1.08 var(--title);text-wrap:balance}
+#detail .in-power {display:block;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--rule)}
+dialog[aria-labelledby="notes-title"] {width:min(660px,94%);padding:44px 54px}
+dialog[aria-labelledby="notes-title"] p {font:400 16.5px/1.55 var(--read);font-variant-numeric:oldstyle-nums}
+dialog[aria-labelledby="notes-title"] h2 {font-size:36px}
+dialog[aria-labelledby="notes-title"] h3 {font-size:24px;margin-top:34px}
+#city-list h3,.city-facts h3 {font:700 17px/1.3 var(--title);color:var(--ink)}
+#guide-facts dd {font-weight:500;font-size:14px}
+#guide-facts dt {font-size:13px}
+
+/* The other side of the same moment. */
+.meanwhile small {margin-right:8px;color:var(--pigment);font:700 12px/1 var(--display);letter-spacing:.07em}
+.meanwhile small::after {content:""}
+#beat-card .meanwhile {margin-top:7px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.meanwhile[data-side=endured] small {color:#a32a1b}
+.meanwhile[data-side=made] small {color:#d9aa5c}
+
+/* Made above the line, endured below it. */
+#trend .made {fill:#dcb05f}
+#trend .other {fill:#6f5b46}
+#trend .endured {fill:#b9412b}
+#trend .waterline {stroke:#c79f5b;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+#time #topics {display:flex;align-items:center;justify-content:space-between}
+#sides {display:flex;gap:16px;font:italic 400 15px/1 var(--title);color:var(--muted)}
+#sides span {display:flex;align-items:center;gap:6px}
+#sides span::before {content:"";width:8px;height:8px;background:#dcb05f}
+#sides .endured::before {background:#b9412b}
+#time #topics nav svg,#time #topics nav button {--subject:var(--gold)}
+@container (max-width:700px) {#sides {display:none}}
+.touring #topics,.home-view #topics {display:none!important}
+
+/* Smaller cards take smaller type, in both languages. */
+@container (max-width:719px) {
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:22px;margin-top:4px}
+  :root:lang(zh) #beat-card .caption-text {font-size:14.5px;line-height:1.55;margin-top:4px}
+}
+@container (max-width:519px) {
+  #beat-card .caption-text {font-size:14px;line-height:1.3}
+  #beat-card .meanwhile {display:block;margin-top:5px;padding-top:4px;font-size:13px;line-height:1.25}
+  .headline,.major .headline {font-size:19.5px;line-height:1.08}
+  #beat-card .caption-text {font-size:13.5px;line-height:1.26}
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:19px;line-height:1.24;letter-spacing:.02em}
+  :root:lang(zh) #beat-card .caption-text {font-size:13.5px;line-height:1.5}
+  :root:lang(zh) .in-power {font-size:13px;line-height:1.3}
+}
+@container landscape (max-width:547px) {#beat-note {height:238px}}
+@container landscape (max-height:330px) {
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:16px;margin-top:2px;line-height:1.2}
+  #beat-card .meanwhile {display:none}
+  .headline,.major .headline {font-size:16px;line-height:1.08;margin-top:1px}
+}
+@container landscape (max-height:430px) {
+  .opening #cartouche {width:min(660px,calc(100% - 40px));padding:12px 24px 10px}
+  :root:lang(zh) #cartouche h2 {font-size:28px}
+  :root:lang(zh) #cartouche h2::after {font-size:14px;margin-top:6px}
+  :root:lang(zh) #cartouche p {font-size:14px;line-height:1.55;margin:8px auto 10px;white-space:normal}
+  #cartouche small {margin:-4px 0 8px;font-size:12.5px}
+  #cartouche #explore {margin-top:6px;font-size:15px}
+}
+#time #topics nav {flex:1}
+@container (min-width:701px) {#time #topics nav {flex:none}}
+/* Old-style figures suit Latin text; beside Chinese characters they look uneven. */
+:root:lang(zh) :is(#beat-card,#detail,#layer-guide,#city-view,dialog) :is(p,span,small,dd,dt,li,time) {font-variant-numeric:lining-nums!important}
+@container landscape (max-width:547px) {
+  .opening #cartouche {padding:26px 22px 22px}
+  :root:lang(zh) #cartouche h2 {font-size:42px}
+  :root:lang(zh) #cartouche h2::after {font-size:16px;letter-spacing:.06em;margin-top:12px}
+  :root:lang(zh) #cartouche p {font-size:16px;line-height:1.75;letter-spacing:.02em;white-space:normal;text-wrap:balance;margin:16px auto 18px}
+}
+#begin:first-child,#begin-music[hidden]+#begin {background:linear-gradient(#d9b571,#b98c45);box-shadow:inset 0 0 0 1px #f0d59a80}
+
+/* The title is set as an inscription. Renaissance printers revived the capitals of Roman
+   monuments, so the country's name is cut large and the period stands quietly above it. */
+.opening #cartouche h2 {display:grid;justify-items:center;gap:4px;font-size:inherit;letter-spacing:0;margin:0}
+#cartouche h2 span {font:italic 400 clamp(26px,3.6cqw,36px)/1.1 var(--title);color:#5b4931}
+#cartouche h2 b {font:700 clamp(66px,11cqw,116px)/.98 var(--title);letter-spacing:.13em;margin-right:-.13em;text-transform:uppercase}
+#cartouche h2::after,:root:lang(zh) #cartouche h2::after {
+  content:"1300 \2013  1633";margin:14px 0 0;padding-top:13px;width:220px;border-top:1px solid #8a683c;
+  font:400 24px/1 var(--title);letter-spacing:.12em;color:var(--copper);font-variant-numeric:lining-nums
+}
+:root:lang(zh) #cartouche h2 span {font-size:clamp(20px,2.9cqw,29px);letter-spacing:.34em;margin-right:-.34em}
+:root:lang(zh) #cartouche h2 b {font-size:clamp(58px,9.4cqw,100px);line-height:1.12;letter-spacing:.16em;margin-right:-.16em}
+@container landscape (max-height:430px) {
+  #cartouche h2 span,:root:lang(zh) #cartouche h2 span {font-size:17px}
+  #cartouche h2 b,:root:lang(zh) #cartouche h2 b {font-size:40px;line-height:1}
+  #cartouche h2::after,:root:lang(zh) #cartouche h2::after {font-size:15px;margin-top:5px;padding-top:6px}
+}
+@container landscape (max-width:547px) {
+  #cartouche h2 b {font-size:64px}
+  :root:lang(zh) #cartouche h2 b {font-size:60px}
+}
+@container landscape (max-height:430px) {
+  .opening #cartouche {padding:10px 24px 8px}
+  .opening #cartouche h2 {grid-template-columns:auto auto;align-items:baseline;justify-content:center;gap:0 14px}
+  #cartouche h2 b,:root:lang(zh) #cartouche h2 b {font-size:34px}
+  #cartouche h2::after,:root:lang(zh) #cartouche h2::after {grid-column:1/-1;margin-top:3px;padding-top:5px}
+  #cartouche p,:root:lang(zh) #cartouche p {max-width:none;font-size:14px;line-height:1.4;margin:6px auto 9px}
+  #cartouche small {margin:-3px 0 7px}
+  #cartouche button {padding:7px 14px}
+  #cartouche #explore {margin-top:3px}
+}
+
+/* The period is the inscription now, and Italy is where it sets out from. */
+#cartouche h2 b {font-size:clamp(38px,5.4cqw,56px);letter-spacing:.06em;margin-right:-.06em;line-height:1.08}
+#cartouche h2 span {margin-top:4px}
+:root:lang(zh) #cartouche h2 b {font-size:clamp(56px,9cqw,96px)}
+@container landscape (max-width:547px) {
+  #cartouche h2 b {font-size:35px;letter-spacing:.04em;margin-right:-.04em}
+  :root:lang(zh) #cartouche h2 b {font-size:60px}
+}
+@container landscape (max-height:430px) {
+  #cartouche h2 b,:root:lang(zh) #cartouche h2 b {font-size:34px}
+  #cartouche h2 span {margin-top:0}
+}
+
+/* Chinese, set as a printed page: carved title, letterpress headlines, fangsong text. */
+:root:lang(zh) #cartouche h2 b {
+  font-family:Zhuque,"Songti SC",serif;font-weight:400;letter-spacing:.14em;margin-right:-.14em;
+  -webkit-text-stroke:.022em currentColor;paint-order:stroke fill
+}
+:root:lang(zh) #cartouche h2 span {font-size:clamp(21px,3cqw,30px);letter-spacing:.42em;margin-right:-.42em}
+:root:lang(zh) header h1 {letter-spacing:.2em}
+:root:lang(zh) :is(.headline,#guide-title,#detail h2,#detail h3,#city-picker,dialog h2,dialog h3) {letter-spacing:.05em}
+:root:lang(zh) .headline {font-size:27px;line-height:1.24}
+:root:lang(zh) .major .headline {font-size:30px}
+:root:lang(zh) #beat-card .caption-text {font-size:16px;line-height:1.62;letter-spacing:.02em}
+:root:lang(zh) :is(#detail article>p,#guide-text,#city-list p,.city-facts p) {font-size:17.5px;line-height:1.86;letter-spacing:.02em}
+:root:lang(zh) dialog[aria-labelledby="notes-title"] p {font-size:16.5px;line-height:1.8;letter-spacing:.01em}
+:root:lang(zh) :is(#beat-card .caption-text,.in-power,.plate-label,#detail article>p,#guide-text,#city-list p,.city-facts p,#cartouche p,dialog p) {-webkit-text-stroke:.012em currentColor}
+:root:lang(zh) .in-power {font-size:16px}
+:root:lang(zh) .when {font-size:17px}
+:root:lang(zh) .plate-label {font-size:14px}
+:root:lang(zh) #cartouche p {font-size:20px;line-height:1.86}
+:root:lang(zh) #eras span {font-size:14px;letter-spacing:.06em}
+@container (max-width:719px) {
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:23px}
+  :root:lang(zh) #beat-card .caption-text {font-size:15px;line-height:1.5}
+}
+@container (max-width:519px) {
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:20px;letter-spacing:.02em}
+  :root:lang(zh) #beat-card .caption-text {font-size:14.5px;line-height:1.42;letter-spacing:0}
+  :root:lang(zh) .in-power {font-size:14px}
+}
+@container landscape (max-width:547px) {:root:lang(zh) #cartouche p {font-size:17px;line-height:1.7}}
+@container landscape (max-height:430px) {:root:lang(zh) #cartouche p {font-size:15px;line-height:1.45}}
+@container landscape (max-height:330px) {:root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:17px}}
+@container landscape (min-width:548px) and (min-height:431px) {
+  .opening #cartouche {width:min(620px,calc(100% - 56px));padding:30px 40px 26px}
+  :root:lang(zh) #cartouche h2 b {font-size:clamp(54px,8cqw,86px);line-height:1.1}
+  :root:lang(zh) #cartouche p {font-size:18px;line-height:1.75;margin:14px auto 16px;letter-spacing:.02em}
+  #cartouche #explore {margin-top:12px}
+}
+
+/* People and questions. */
+#people-toggle {gap:7px;height:32px;padding:0 10px;font:500 14px/1 var(--display);color:var(--ink);white-space:nowrap}
+#people-toggle svg {width:18px;height:18px;color:var(--gold)}
+#people-toggle:hover {color:var(--copper)}
+#threads {width:min(1040px,96vw);max-height:92dvh;padding:40px 44px 44px;overflow:auto;overscroll-behavior:contain}
+#threads h2 {font-size:38px;line-height:1.1}
+#threads h2:not(:first-of-type) {margin-top:40px;padding-top:30px;border-top:1px solid #8a683c80}
+#threads>p {margin:8px 0 20px;font:400 18px/1.45 var(--read);color:var(--muted)}
+#close-threads {position:sticky;float:right;top:0;width:36px;height:36px;z-index:2}
+#people-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 22px}
+#threads .life {display:block;text-align:left;color:var(--ink)}
+.portrait {
+  display:grid;place-items:center;aspect-ratio:1/1.08;overflow:hidden;background:#e6d7b6;border:5px solid;
+  border-color:#c9a35c #a57d3a #8a6428 #b48b46;box-shadow:inset 0 0 0 1px #3f2a10,0 0 0 1px #4d3413,1px 3px 9px #2c1b0f59
+}
+.portrait img {width:100%;height:100%;object-fit:cover}
+.portrait b {font:400 88px/1 var(--title);color:#8a683c}
+#threads .life>span:last-child {display:block;padding-top:12px}
+#threads strong {display:block;font:700 21px/1.15 var(--title)}
+#threads small {display:block;margin-top:3px;font:400 14px/1.3 var(--display);color:var(--muted)}
+#threads em {display:block;margin-top:6px;font:400 16px/1.36 var(--read);font-style:normal;color:#3f3324;text-wrap:pretty}
+#threads .count {margin-top:7px;font-weight:600;color:var(--copper)}
+#threads button:is(:hover,:focus-visible) strong {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#question-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 34px}
+#threads .question {display:block;text-align:left;padding:18px 0;border-top:1px solid var(--rule);color:var(--ink)}
+#threads .question strong {font-size:24px}
+/* The name of the life or question takes the place of the subject filters. */
+#thread-bar {display:flex;align-items:center;gap:11px;min-width:0;height:30px;flex:1}
+#thread-bar img {width:28px;height:28px;object-fit:cover;box-shadow:0 0 0 1px var(--gold)}
+#thread-bar strong {font:700 19px/1.1 var(--title);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#thread-bar button {min-height:30px;padding:0 9px;font:500 13px/1 var(--display);color:var(--copper);white-space:nowrap}
+#thread-bar button:hover {text-decoration:underline;text-underline-offset:3px}
+.following #topics nav {display:none!important}
+#thread-trail path {fill:none;stroke:#8c2f1f;stroke-width:calc(2.2px * var(--unit));stroke-dasharray:calc(1px * var(--unit)) calc(7px * var(--unit));stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.following #scene #compass {display:none}
+.life-link {display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 4px;padding:9px;text-align:left;background:#e7d8b6;color:var(--ink)}
+.life-link img {width:44px;height:48px;object-fit:cover;box-shadow:0 0 0 1px #8a683c}
+.life-link span {flex:1;font:700 18px/1.2 var(--title)}
+.life-link small {display:block;font:500 12.5px/1.4 var(--display);color:var(--copper)}
+:root:lang(zh) #threads strong {letter-spacing:.04em}
+:root:lang(zh) #threads em {font-size:15.5px;line-height:1.6}
+@media (max-width:1180px) {#people-toggle {padding:0 6px}}
+@media (max-width:640px) {
+  #threads {padding:22px 18px 30px}
+  #threads h2 {font-size:30px}
+  #people-list {grid-template-columns:1fr 1fr;gap:20px 14px}
+  .portrait b {font-size:60px}
+  #threads strong {font-size:18px}
+  #threads em {font-size:14.5px}
+  #people-toggle span {position:absolute;clip-path:inset(50%);width:1px}
+  #thread-bar strong {font-size:16px}
+}
+
+/* At display sizes the letterpress edges look torn, so large titles use the cleaner cut. */
+:root:lang(zh) :is(#threads h2,dialog h2,#city-picker) {font-family:"Cardo Zh",Zhuque,serif;font-weight:400;-webkit-text-stroke:.02em currentColor}
+
+/* Parchment is skin: mottled, veined, browned at the edges and never cut quite straight.
+   The sheet is drawn behind each card, so its edge can be uneven while the text stays square. */
+#beat-card,.opening #cartouche {background:none;border:0;outline:0;box-shadow:none;isolation:isolate}
+#beat-card::before,#cartouche::before {
+  content:"";position:absolute;inset:-12px;z-index:-1;pointer-events:none;background:url(parchment.webp) center/100% 100%;
+  filter:drop-shadow(0 1px 1px #2c1b0f80) drop-shadow(0 9px 16px #2c1b0f66)
+}
+#cartouche::before {inset:-20px}
+:is([data-tone=war],[data-tone=grief]) #beat-card::before {background-image:url(parchment-dark.webp)}
+#beat-note {--card:#efdfb9;--line:#8a5f33;--soft:#523f28}
+/* Ink sinks into skin, so rules and small type are brown, not grey. */
+#beat-card .caption::before {height:0;border-block:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#beat-card:focus-visible {outline:2px solid var(--copper);outline-offset:4px}
+#dismiss-event {background:var(--card) url(skin.webp) center/300px;box-shadow:0 0 0 1px var(--line),0 1px 4px #2c1b0f80}
+:is([data-tone=war],[data-tone=grief]) #dismiss-event {background-image:none}
+.plate:not(.framed) {box-shadow:0 0 0 1px #6b4520b0,0 0 0 4px #e9d6a94d}
+:is([data-tone=war],[data-tone=grief]) .plate:not(.framed) {box-shadow:0 0 0 1px #000,0 0 0 4px #a98a5c26}
+aside,#layer-guide {box-shadow:-6px 0 14px #2c1b0f33,inset 0 0 46px #8a5a2638}
+#city-view,dialog {box-shadow:inset 0 0 70px #8a5a2647,0 0 0 1px #5d3a1c,0 24px 70px #0f0704b8;border-color:#8a683c}
+#scene :is(#zoom,#extent,#map-key) {
+  background-color:#efdfb9;border:1px solid #7c5630;box-shadow:inset 0 0 12px #8a5a2640,0 1px 2px #2c1b0f66,0 4px 9px #2c1b0f40
+}
+#up-next,#continuation .thread,.thread-return,.life-link {background:#8a5a2622}
+.plate-figure figcaption {background:none}
+#threads,dialog[aria-labelledby="notes-title"] {background-color:#ecdcb4}
+/* Without a picture, the words take the whole sheet. */
+#beat-card:not(:has(.plate)) {grid-template-columns:minmax(0,1fr);padding-inline:34px}
+#beat-card:not(:has(.plate)) .picture {display:none}

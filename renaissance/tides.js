@@ -1,0 +1,449 @@
+// The map shows one long change at a time: where people lived, where plague was reported, where
+// armies fought. The story chooses which one leads, unless the reader holds one.
+const washInk=new Map();
+function softStamp(color,radius) {
+  const key=color+radius;
+  if (washInk.has(key)) return washInk.get(key);
+  const stamp=document.createElement('canvas');
+  stamp.width=stamp.height=radius*2;
+  const context=stamp.getContext('2d'),fade=context.createRadialGradient(radius,radius,0,radius,radius,radius);
+  for (const [at,alpha] of [[0,1],[.25,.82],[.5,.42],[.75,.12],[1,0]]) fade.addColorStop(at,`rgb(${color} / ${alpha})`);
+  context.fillStyle=fade;
+  context.fillRect(0,0,radius*2,radius*2);
+  washInk.set(key,stamp);
+  return stamp;
+}
+
+// A value read between two dated figures.
+function between(figures,first,step,date) {
+  const at=clampUnit((date-first)/(step*(figures.length-1)))*(figures.length-1),i=Math.min(figures.length-2,Math.floor(at));
+  return figures[i]+(figures[i+1]-figures[i])*(at-i);
+}
+function betweenYears(figures,years,date) {
+  const i=Math.max(0,Math.min(years.length-2,years.findLastIndex(y=>y<=date)));
+  return figures[i]+(figures[i+1]-figures[i])*clampUnit((date-years[i])/(years[i+1]-years[i]));
+}
+const leaders=(pairs,least)=>pairs.filter(([,n])=>n>=least).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([name])=>flowPlace(name,year));
+
+const clampUnit=n=>Math.max(0,Math.min(1,n));
+const tides={
+  residents:{name:'Population'},
+  culture:{
+    name:'Culture',from:1300,title:date=>`Artists and scholars at work, ${date}`,ends:['a few','many'],
+    lead:date=>leaders(minds.map(([name,,,share])=>[name,between(share,1300,10,date)]),8),
+    // Dusk falls on the map, and the cities where people were painting, writing and arguing light it.
+    dusk:.62,
+    marks:date=>minds.flatMap(([,lat,lon,share])=>{
+      const light=Math.sqrt(between(share,1300,10,date)/90);
+      return light>.12?[[lat,lon,'255 196 84',Math.round(8+25*light),clampUnit(.3+light)]]:[];
+    }),
+    towns:date=>minds.map(([name,lat,lon,share])=>[name,lat,lon,between(share,1300,10,date)]).filter(([,,,n])=>n>=5)
+  },
+  printing:{
+    name:'Printing',from:1450,to:1500,ends:['a few editions','thousands'],
+    none:'No books are printed in Europe yet',
+    title:date=>{
+      const count=pressTowns.filter(p=>p[3]<=date).length;
+      return `Printed books: ${count} ${count===1?'town':'towns'} by ${Math.min(date,1500)}`;
+    },
+    lead:date=>leaders(pressTowns.map(([name,,,,made])=>[name,betweenYears(made,pressYears,date)]),20),
+    // Ink spreads through the paper as more books are made. A town new to the trade is still wet.
+    marks:date=>pressTowns.flatMap(([,lat,lon,first,made])=>{
+      const age=date-first;
+      if (age<-.7) return [];
+      const depth=clampUnit(Math.log10(1+betweenYears(made,pressYears,date))/3.5),wet=age<0?1+age/.7:clampUnit(1-age/5);
+      return [[lat,lon,'26 74 168',Math.round(4+20*depth*depth),(.3+.45*depth)*(age<0?wet:1)],...(wet>0?[[lat,lon,'16 48 128',7,.8*wet]]:[])];
+    }),
+    towns:date=>pressTowns.map(([name,lat,lon,,made])=>[name,lat,lon,betweenYears(made,pressYears,date)]).filter(([,,,n])=>n>=1)
+  },
+  trade:{
+    name:'Trade',from:1300,title:date=>`Trade routes, ${date}`,ends:['occasional','among the busiest'],
+    lead:date=>leaders(tradeHubs.map(([name,,,rank])=>[name,betweenYears(rank,tradeYears,date)]),3.4),
+    towns:date=>tradeHubs.map(([name,lat,lon,rank])=>[name,lat,lon,betweenYears(rank,tradeYears,date)]).filter(([,,,n])=>n>=1.5),
+    marks:date=>tradeHubs.flatMap(([,lat,lon,rank])=>{
+      const size=betweenYears(rank,tradeYears,date)/4;
+      return size>.05?[[lat,lon,'14 104 84',Math.round(8+24*size),.25+.6*size]]:[];
+    })
+  },
+  plague:{
+    name:'Plague',from:1347,none:'No plague reports yet',title:date=>`Plague reports, ${year===1348 && date>1348 && date<=1351 && !passage?'1348–':''}${date}`,ages:['This year','Past 5 years'],
+    // Black for a report this year, then a thin gray that lifts over the next five.
+    marks:date=>plagueReports.flatMap(([lat,lon,years])=>{
+      let depth=0;
+      for (const y of years) {
+        const age=date-y;
+        if (age>-.7 && age<6) depth=Math.max(depth,age<0?1+age/.7:age<1?1-.6*age:.4*(6-age)/5);
+      }
+      return depth>.02?[[lat,lon,'24 22 24',28,.62*depth]]:[];
+    })
+  },
+  war:{
+    name:'War',from:1300,title:date=>`Battles and sieges, ${date}`,ages:['This year','Past 10 years'],
+    // This year's fighting burns red. A pale scar shows the ten years before it.
+    marks:date=>battles.flatMap(([y,lat,lon,,pages])=>{
+      const age=date-y;
+      if (age<-.7 || age>10) return [];
+      const size=.45+.55*Math.min(1,Math.log2(1+pages)/4.5),fresh=clampUnit(age<0?1+age/.7:1-age);
+      const scar=age<0?0:1-age/11;
+      return [[lat,lon,'150 62 44',13,.5*size*scar],...(fresh>0?[[lat,lon,'206 32 18',Math.round(15+12*size),.62*size*fresh]]:[])];
+    })
+  }
+};
+
+// Which change an event belongs to. Other events leave the map as it is.
+const tideOf=(kind,date)=>(kind==='print' || kind==='book') && date>=1455 && date<=1500?'printing':({plague:'plague',war:'war',revolt:'war',people:'residents',art:'culture',building:'culture',music:'culture',
+  book:'culture',learning:'culture',money:'trade',trade:'trade',journey:'trade'})[kind];
+const tidePlans=new WeakMap();
+// Read ahead, so that the map changes subject at a few well-chosen points and not with every card.
+function tidePlan(items) {
+  if (tidePlans.has(items)) return tidePlans.get(items);
+  const wants=items.map(m=>tideOf(eventHeadline(m).kind,m.year)),plan=[];
+  let lead='residents',held=0;
+  wants.forEach((want,i)=>{
+    const ahead=wants.slice(i,i+8),count=name=>ahead.filter(w=>w===name).length*(name==='culture'?.6:name==='trade'?.85:name==='printing'?1.1:1);
+    if (want==='plague' && lead!=='plague') [lead,held]=['plague',0];
+    else if (held>=(lead==='plague'?2:lead==='war'?6:12)) {
+      const [best]=Object.keys(tides).filter(name=>name!=='plague').sort((a,b)=>count(b)-count(a));
+      // Change only for something the coming events really are about, and only when one of them is here.
+      if (best!==lead && want===best && count(best)>=2.4 && count(best)>count(lead)*1.2) [lead,held]=[best,0];
+      else if (lead==='plague') [lead,held]=['residents',3];
+    }
+    held++;
+    plan.push(lead);
+  });
+  tidePlans.set(items,plan);
+  return plan;
+}
+
+let passage=null;
+// The change the reader is holding, or 'story' to let the events choose.
+let tideHeld='story';
+function leadingTide() {
+  if (passage) return passage.name;
+  if (layerGuide?.kind==='population' || !activeHeat) return 'residents';
+  if (tideHeld!=='story') return tideHeld;
+  // The event keeps its map while its full account is open.
+  if (clock && !unstarted && clock.item.year===year) return tidePlan(clock.items)[clock.index];
+  if (!card.hidden && headlines[`${current?.year} ${current?.title}`]) return tideOf(eventHeadline(current).kind,year) || tideNamed || 'residents';
+  // Between events, a chosen subject brings its own map.
+  const subjects=unstarted?[]:activeSubjects(),topic=subjects.length===1 && tideOf({arts:'art',industry:'trade',politics:'war',tech:'print'}[subjects[0]],year);
+  return topic || 'residents';
+}
+
+let tideShown=null,tideDate=null,tideFrame=null;
+function paintTide(name,date) {
+  const canvas=$('#tide-wash'),context=canvas.getContext('2d'),{width,height}=canvas,{dusk}=tides[name];
+  const marks=tides[name].marks(date);
+  function stampAll(mode,strength,size=1,color) {
+    context.globalCompositeOperation=mode;
+    for (const [lat,lon,ink,radius,alpha] of marks) {
+      const [x,y]=project({lat,lon}),r=Math.max(2,Math.round(radius*size));
+      context.globalAlpha=alpha*strength;
+      context.drawImage(softStamp(color || ink,r),(x+2560)/8-r,(y+1536)/8-r);
+    }
+    context.globalAlpha=1;
+    context.globalCompositeOperation='source-over';
+  }
+  context.clearRect(0,0,width,height);
+  if (dusk) {
+    // Each lamp first gives the map back its daylight, then colors it.
+    context.fillStyle=`rgb(26 20 38 / ${dusk})`;
+    context.fillRect(0,0,width,height);
+    stampAll('destination-out',1);
+    stampAll('source-over',.34);
+    stampAll('source-over',.95,.24,'255 232 164');
+    return;
+  }
+  stampAll('source-over',1);
+  context.globalCompositeOperation='destination-in';
+  context.drawImage(landMask(),0,0,width,height);
+  context.globalCompositeOperation='source-over';
+}
+
+// Where a change has places of its own, those are the ones the map names.
+function tideTowns() {
+  const name=activeHeat?leadingTide():'residents',at=tides[name]?.towns;
+  if (!at) return new Map();
+  if (!passage) return new Map(at(year).map(town=>[town[0],town]));
+  // Over three centuries the same names stay put: every town that ever stood out.
+  const peaks=new Map();
+  for (let date=passage.from;date<=passage.to;date+=10) for (const town of at(date)) {
+    if (!(peaks.get(town[0])?.[3]>=town[3])) peaks.set(town[0],town);
+  }
+  return new Map([...peaks].sort((a,b)=>b[1][3]-a[1][3]).slice(0,26));
+}
+
+// The same lanes as the route layer, plus the northern ones, drawn as wide as they were busy.
+function paintLanes(date) {
+  const lanes=$('#tide-routes');
+  if (date==null) return lanes.replaceChildren();
+  if (!lanes.childElementCount) {
+    lanes.innerHTML=tradeTides.map(({name,points,land})=>{
+      const known=tradeRoutes.find(route=>route.name===name);
+      return points || known?tradePath({name:'·',points:points || known.points,land:land ?? known.land,offMap:known?.offMap}):'<g></g>';
+    }).join('');
+    for (const extra of lanes.querySelectorAll('.route-hit,circle,.route-ship')) extra.remove();
+  }
+  tradeTides.forEach(({traffic},i)=>{
+    const busy=betweenYears(traffic,tradeYears,date);
+    lanes.children[i].style.cssText=`--busy:${busy.toFixed(2)};opacity:${clampUnit(busy*.45).toFixed(2)}`;
+  });
+}
+
+let landSheet=null;
+function landMask() {
+  if (landSheet) return landSheet;
+  const wide=$('#climate-wash').width;
+  landSheet=document.createElement('canvas');
+  [landSheet.width,landSheet.height]=[768,384];
+  const context=landSheet.getContext('2d'),image=context.createImageData(768,384);
+  for (let row=0;row<384;row++) for (let col=0;col<768;col++) {
+    image.data[4*(row*768+col)+3]=climateGrid[4*row*wide+4*col]?255:0;
+  }
+  context.putImageData(image,0,0);
+  return landSheet;
+}
+
+function settleTide(name,date) {
+  tideDate=date;
+  paintTide(name,date);
+  if (name==='trade') paintLanes(date);
+  const label=$('#tide-year');
+  if (label) label.textContent=tides[name].title(Math.floor(date+.001));
+  const lead=$('#tide-lead');
+  if (lead) lead.textContent=leadLine(name,date);
+}
+
+// The year runs on the map itself, so the change can be watched and not only compared.
+function drawTide() {
+  const name=leadingTide(),shown=!!activeHeat && name!=='none' && (name!=='residents' || showHeat()),wash=$('#tide-wash');
+  const main=$('main'),before=main.dataset.tide;
+  main.dataset.tide=shown?name:'';
+  markTides(name,shown);
+  drawHeat(shown && name==='residents');
+  const lanes=shown && name==='trade';
+  if (!lanes) paintLanes(null);
+  else if (tideShown===name && !$('#tide-routes').childElementCount) paintLanes(tideDate);
+  if (!shown || name==='residents') {
+    cancelAnimationFrame(tideFrame);
+    wash.classList.remove('shown');
+    tideShown=tideDate=null;
+    if (before!==main.dataset.tide) describeLayers();
+    return;
+  }
+  // The Black Death crossed Europe in four years, while the story stands still at 1348.
+  const until=name==='plague' && visibleBeat() && year===1348?1351:year;
+  if (tideShown===name && tideDate===until) return;
+  let since=tideShown===name?tideDate:Math.min(until,Math.max(tides[name].from,until-(name==='plague'?4:name==='war'?1:name==='printing'?8:30)));
+  if (until!==year) since=clamp(since,1347,1351);
+  // Only playback runs through the years between. A reader who picks a year sees that year at once.
+  else if (!rolling && Math.abs(until-since)>3) since=until;
+  cancelAnimationFrame(tideFrame);
+  tideShown=name;
+  tideDate=since;
+  describeLayers();
+  wash.classList.add('shown');
+  if (passage) return settleTide(name,year);
+  if (reducedMotion.matches || Math.abs(until-since)<.01) return settleTide(name,until);
+  const start=performance.now(),span=Math.abs(until-since),duration=name==='plague' && span>2?Math.min(5200,1300*Math.min(span,4)):Math.min(2600,500+span*70);
+  tideFrame=requestAnimationFrame(function run(now) {
+    const t=clampUnit((now-start)/duration);
+    settleTide(name,t===1?until:since+(until-since)*t);
+    if (t<1) tideFrame=requestAnimationFrame(run);
+  });
+}
+
+function leadLine(name,date) {
+  const names=tides[name].lead?.(date) || [];
+  return names.length?`Most: ${names.join(', ')}`:'';
+}
+
+function tideKey() {
+  const name=$('main').dataset.tide;
+  if (!name || name==='residents') return heatKey();
+  const {title,ends,ages,none}=tides[name];
+  if (none && year<tides[name].from) return [`<span class="heat-key none-key"><b>${none}</b></span>`];
+  // Color here tells how recent, not how much, so it is a pair of swatches and not a scale.
+  if (ages) return [`<span class="heat-key age-key ${name}"><b id="tide-year">${title(Math.round(tideDate ?? year))}</b><span class="ages">${ages.map(age=>`<span><i></i><small>${age}</small></span>`).join('')}</span></span>`];
+  return [`<span class="heat-key tide-key ${name}"><b id="tide-year">${title(Math.round(tideDate ?? year))}</b><i></i><small>${ends[0]}</small><small>${ends[1]}</small>${tides[name].lead?`<em id="tide-lead">${leadLine(name,tideDate ?? year)}</em>`:''}</span>`];
+}
+
+// Lisbon to Constantinople and Lübeck to Sicily, with sea to spare below for the key.
+function wideFrame() {
+  const [west,north]=project({lat:55.4,lon:-11}),[east,south]=project({lat:34.4,lon:30.5});
+  const w=map.clientWidth,h=map.clientHeight,size=Math.max(w/9216,h/4608,Math.min(w/(east-west),h/(south-north)));
+  return {scale:size,left:w/2-(west+east)/2*size,topEdge:h/2-(north+south)/2*size};
+}
+
+// One change on its own, from its first year to its last, with the stories put aside.
+function watchCenturies() {
+  if (passage) return endPassage();
+  if (tideHeld==='none') tideHeld='story';
+  const chosen=leadingTide();
+  stop();
+  foldKey(false);
+  passage={
+    name:chosen,from:Math.max(storyStart,tides[chosen].from || 1300),to:tides[chosen].to || storyEnd,
+    year,view:{left,topEdge,scale},byHand:manualCamera
+  };
+  $('main').classList.add('passing');
+  $('#beat-note').inert=true;
+  cancelGlide();
+  manualCamera=true;
+  year=passage.from;
+  tideShown=tideDate=null;
+  ({left,topEdge,scale}=wideFrame());
+  renderMarkers();
+  drawBoundaries();
+  position();
+  namePassage();
+  const start=performance.now(),{from,to,name}=passage,pace=name==='printing'?280:85;
+  let last=null;
+  function run(now) {
+    if (!passage) return;
+    let date=Math.min(to,from+(now-start)/pace);
+    if (reducedMotion.matches && date<to) date=Math.max(from,Math.floor(date/10)*10);
+    if (date!==last) {
+      const turned=Math.floor(date)!==Math.floor(last ?? -1);
+      last=date;
+      if (name!=='residents') settleTide(name,date);
+      if (turned) {
+        year=Math.floor(date);
+        $('output').textContent=year;
+        refreshResources();
+        $('#cursor').style.left=`${(year-storyStart)/(storyEnd-storyStart)*100}%`;
+        if (name==='residents') {
+          if (!showHeat()) return endPassage();
+          drawHeat(true);
+          describeLayers();
+        }
+        if (year%5===0 || name==='war') drawBoundaries();
+      }
+    }
+    if (date<to) passage.frame=requestAnimationFrame(run);
+    else passage.rest=setTimeout(endPassage,4200);
+  }
+  passage.frame=requestAnimationFrame(run);
+}
+
+function endPassage(redraw=true) {
+  if (!passage) return;
+  const {frame,rest,view,byHand}=passage;
+  cancelAnimationFrame(frame);
+  clearTimeout(rest);
+  year=passage.year;
+  ({left,topEdge,scale}=view);
+  manualCamera=byHand;
+  passage=null;
+  tideShown=tideDate=null;
+  $('main').classList.remove('passing');
+  namePassage();
+  queueMicrotask(matchMusic);
+  if (redraw!==false) update();
+}
+
+function namePassage() {
+  const button=$('#tide-run'),words=passage?'Stop and go back to the story':'Watch it change, year by year';
+  button.innerHTML=`${icon(passage?'pause':'play')}<span>${passage?'Stop':'See all years'}</span>`;
+  button.title=words;
+  button.setAttribute('aria-label',words);
+  if (!passage) return setPlayButton(clock?.finished?'Replay':clock?'Resume':'Play');
+  // One thing is running, so the main button stops that one thing.
+  const main=$('#toggle');
+  main.innerHTML=`${icon('pause')}<span>Stop</span>`;
+  main.title=words;
+  main.setAttribute('aria-label',words);
+}
+
+// A town's own part in the change, for the note that appears over it.
+function tideCurve(name) {
+  const main=$('main').dataset.tide;
+  const row=(main==='culture'?minds:main==='printing'?pressTowns:main==='trade'?tradeHubs:[]).find(r=>r[0]===name);
+  if (!row) return null;
+  const at=main==='culture'?date=>between(row[3],1300,10,date):main==='trade'?date=>betweenYears(row[3],tradeYears,date):
+    date=>date<row[3]?0:betweenYears(row[4],pressYears,date);
+  const [from,to]=main==='printing'?[1450,1500]:[storyStart,storyEnd];
+  const dates=Array.from({length:41},(_,i)=>from+(to-from)*i/40),values=dates.map(at);
+  const high=Math.max(...values,main==='culture'?20:main==='trade'?4:50);
+  const x=date=>(date-from)/(to-from)*150,y=n=>31-28*n/high,now=Math.min(to,Math.max(from,year));
+  const line=values.map((n,i)=>`${x(dates[i]).toFixed(1)} ${y(n).toFixed(1)}`).join('L');
+  const share=at(now)/10;
+  const words=main==='culture'?share<.5?'Few known artists or scholars':`About ${Math.round(share)} in 100 of Europe’s known artists and scholars`:
+    main==='printing'?at(now)<1?'No known printing yet':`About ${format(Math.max(1,Math.round(at(now))))} known editions`:
+    ['Little known trade','A local market','A regional market','A major market','Among Europe’s busiest markets'][Math.round(at(now))];
+  return {words,chart:`<svg class="tide-curve" viewBox="0 0 150 34" aria-hidden="true"><path class="under" d="M0 31L${line}L150 31Z"/><path d="M${line}"/><circle cx="${x(now)}" cy="${y(at(now))}" r="3"/></svg><i>${from}</i><i>${to}</i>`};
+}
+
+function holdTide(key) {
+  const running=!!passage;
+  if (running) endPassage();
+  tideHeld=key;
+  foldKey(false,true);
+  // Choosing another change while one is running starts that one from the beginning.
+  if (running && tides[key]) return watchCenturies();
+  renderMarkers();
+  describeLayers();
+}
+
+// On a small screen the key folds to one button. The keyboard follows it in and out.
+function foldKey(open,follow=false) {
+  const key=$('#map-key'),now=$('#tide-now'),was=key.classList.contains('open');
+  key.classList.toggle('open',open);
+  now.setAttribute('aria-expanded',String(open));
+  if (!follow || was===open) return;
+  (open?$('#tide-list [aria-pressed=true]') || $('#tide-list button'):now).focus({preventScroll:true});
+}
+
+let tideNamed=null,newsTimer=null;
+function markTides(name,shown) {
+  $('#tide-pick').hidden=$('#tide-now').hidden=!activeHeat;
+  $('#tide-run').hidden=name==='none';
+  $('#estimates').hidden=!shown || name!=='residents';
+  $('#follow-route').hidden=!shown || name!=='trade';
+  const held=tideHeld!=='story';
+  for (const choice of $('#tide-list').children) {
+    const on=shown && choice.dataset.tide===name,[button,off]=choice.children;
+    button.setAttribute('aria-pressed',String(on));
+    button.title=on && held?'On the map until you change it':'Keep this on the map';
+    off.hidden=!on;
+  }
+  const story=$('#tide-story'),words=held?'Follow the story':'Following the story';
+  story.setAttribute('aria-pressed',String(!held));
+  if (story.dataset.words!==words) story.textContent=story.dataset.words=words;
+  const now=$('#tide-now');
+  if (now.dataset.name!==name) {
+    now.dataset.name=name;
+    now.firstElementChild.textContent=tides[name]?.name || 'Plain map';
+  }
+  if (unstarted || !shown || tideNamed===name) return;
+  const first=tideNamed===null;
+  tideNamed=name;
+  if (!first && !held && !passage) announceTide(name);
+}
+
+// The map changes subject by itself, so it says so.
+function announceTide(name) {
+  const news=$('#tide-news'),key=$('#map-key');
+  news.textContent=`Now showing: ${tides[name].name}`;
+  key.classList.remove('changed');
+  void key.offsetWidth;
+  key.classList.add('changed');
+  clearTimeout(newsTimer);
+  newsTimer=setTimeout(()=>key.classList.remove('changed'),4200);
+}
+
+function setupTides() {
+  $('#tide-run').onclick=watchCenturies;
+  namePassage();
+  $('#tide-list').innerHTML=Object.entries(tides).map(([key,{name}])=>`<span data-tide="${key}"><button>${name}</button><button class="tide-off" title="Take this off the map" aria-label="Take this off the map" hidden>×</button></span>`).join('');
+  $('#tide-list').onclick=event=>{
+    const button=event.target.closest('button');
+    // A name keeps its map in place. The cross beside the lit one leaves the plain map.
+    if (button) holdTide(button.matches('.tide-off')?'none':button.parentElement.dataset.tide);
+  };
+  $('#tide-story').onclick=()=>holdTide('story');
+  $('#tide-now').onclick=()=>foldKey(true,true);
+  document.addEventListener('pointerdown',event=>{
+    if (!event.target.closest('#map-key')) foldKey(false);
+  });
+}

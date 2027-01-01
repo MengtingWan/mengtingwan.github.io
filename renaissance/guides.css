@@ -1,0 +1,186 @@
+/* The facing page shares the map's height, never the timeline's space. */
+@media (min-width:866px) {
+  main:not(.touring,.florence,.home-view):has(aside:not([hidden])) {
+    grid-template-columns:minmax(0,1fr) clamp(320px,27vw,390px);
+    grid-template-areas:"tools reading" "scene reading" "timeline timeline"
+  }
+  main:not(.touring,.florence,.home-view) aside {
+    border-right:0;border-left:1px solid #81654699;box-shadow:inset 5px 0 12px -9px #694d2770
+  }
+}
+@media (min-width:520px) and (max-width:865px) and (max-height:560px) {
+  main.heat-map:not(.touring,.florence,.home-view):has(aside:not([hidden])) {
+    grid-template-columns:minmax(0,1fr) min(45%,330px);
+    grid-template-areas:"tools tools" "scene reading" "timeline timeline"
+  }
+}
+main[data-guide] {
+  grid-template-columns:minmax(0,1fr) clamp(320px,27vw,390px);
+  grid-template-areas:"tools guide" "scene guide" "timeline timeline";
+}
+#layer-guide {
+  grid-area:guide;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;
+  background:linear-gradient(90deg,#aa7e3820,transparent 13px),var(--paper);
+  border-left:1px solid #81654699;color:var(--ink);--margin:clamp(18px,1.7vw,26px)
+}
+.guide-head {display:flex;align-items:center;gap:9px;padding:7px 10px 7px var(--margin);border-bottom:1px solid var(--rule)}
+#guide-heading {font:650 12px var(--display);color:var(--copper);letter-spacing:.055em;text-transform:uppercase}
+#guide-date {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#close-guide {margin-left:auto;flex:none;width:32px;height:32px}
+#close-guide:hover,#guide-picker:hover,#guide-evidence summary:hover {color:var(--copper)}
+#guide-body {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a9906e transparent}
+#guide-show {margin:10px var(--margin) 0;color:var(--copper);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#population-display {
+  margin:12px var(--margin) 0;padding:0 0 6px;border:0;border-bottom:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:0 16px;min-width:0
+}
+#population-display legend {padding:0;color:var(--muted);font-size:11px}
+#population-display label {display:flex;align-items:center;gap:5px;min-height:32px;font-size:12px;cursor:pointer}
+#population-display input {margin:0;accent-color:var(--copper)}
+#guide-picker {
+  display:block;width:calc(100% - var(--margin) * 2);margin:13px var(--margin) 12px;
+  padding:6px 25px 6px 0;font:600 16px/1.3 var(--display);letter-spacing:-.28px;
+  text-overflow:ellipsis;border-radius:0;background-position:right 5px center,right 0 center
+}
+#guide-plate {margin:0 var(--margin);border-block:1px solid #9a7a4d80;background:#efe5cc88}
+#guide-plate>svg {width:100%;height:auto;max-height:148px}
+#guide-plate text {font-family:var(--display)}
+#guide-plate .city-bars {margin:0;padding:12px 5px 9px}
+#guide-plate .city-bars button {font-size:10px;color:#685e4e;min-width:0}
+#guide-plate .city-bars button:disabled {cursor:default}
+#guide-plate .city-bars button[aria-current] {font-weight:650;color:var(--copper)}
+#guide-body article {padding:18px var(--margin) 22px}
+#guide-title {font:600 21px/1.18 var(--display);letter-spacing:-.55px;text-wrap:pretty}
+#guide-text {font:400 14px/1.55 var(--display);margin:10px 0 16px;color:#493b2b;text-wrap:pretty}
+#guide-facts {display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;font-size:12px;line-height:1.45}
+#guide-facts:not(:empty) {padding:13px 0;border-block:1px solid var(--rule);margin:0 0 12px}
+#guide-facts dt {color:var(--muted)}
+#guide-facts dd {margin:0;text-align:right;font-weight:550;text-wrap:pretty}
+#guide-related {display:grid;gap:3px}
+#guide-related h4 {margin:5px 0 2px;font-size:12px;color:var(--muted);font-weight:550}
+#guide-related button,#guide-action,#guide-evidence summary {
+  justify-content:start;width:100%;min-height:36px;gap:9px;text-align:left;
+  font:500 13px/1.35 var(--display);padding:6px 0
+}
+#guide-related button span:first-child,#guide-evidence summary {color:var(--muted);font-size:12px}
+main[data-guide=population] #guide-related button span:nth-child(2) {margin-left:auto;font-variant-numeric:tabular-nums}
+main[data-guide=population] #guide-related button svg:not([viewBox]) {margin-left:0}
+#layer-guide article svg:not([viewBox]) {width:13px;height:13px;flex:none;margin-left:auto}
+#guide-action {color:var(--copper);font-weight:600}
+#guide-action:hover {text-decoration:underline;text-underline-offset:3px}
+#guide-evidence {border-top:1px solid var(--rule);margin-top:10px}
+#guide-action[hidden]+#guide-evidence {border-top:0;margin-top:0}
+#guide-evidence[open] summary svg {transform:rotate(90deg)}
+#guide-note,#guide-source {font:400 12px/1.5 var(--display);color:var(--muted);margin:4px 0 9px}
+#guide-source a {display:block;padding-block:3px}
+#guide-source a svg {display:inline;vertical-align:middle}
+main[data-guide] :is(#city-light,#map-tip,#follow-printing) {display:none}
+main[data-guide] #markers .marker.selected:not(.guide-focus) b {text-decoration:none}
+main[data-guide] #map .guide-focus :is(b,.population-place,.network-place) {color:var(--copper);text-decoration:underline;text-underline-offset:4px}
+main[data-guide] #map button.guide-focus {outline:0;background:#a8432a66;box-shadow:0 0 20px 12px #a8432a66}
+:is(#guide-pin,#guide-partner) {
+  position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%) translateY(-12px);
+  padding:4px 9px;background:var(--paper);border:1px solid #886842;box-shadow:var(--shadow);
+  color:var(--copper);white-space:nowrap;font-size:13px;font-weight:600
+}
+:is(#guide-pin,#guide-partner)::after {
+  content:"";position:absolute;top:calc(100% + 9px);left:calc(50% - 4px);
+  width:8px;height:8px;background:var(--copper);border-radius:50%;box-shadow:0 0 0 2px var(--paper)
+}
+main[data-guide] #location {display:none}
+main[data-guide=landscape] #landmarks {z-index:3}
+#guide-related small {font-size:12px;line-height:1.5;color:var(--muted)}
+#guide-related details {border-bottom:1px solid var(--rule)}
+#guide-related summary {display:grid;grid-template-columns:1fr 16px;text-align:left;padding:8px 0;gap:3px}
+#guide-related summary span {color:var(--copper);font-size:11px;font-weight:600}
+#guide-related summary strong {font:550 13px/1.32 var(--display);grid-column:1}
+#guide-related summary svg {grid-column:2;grid-row:1/3}
+#guide-related details[open] summary svg {transform:rotate(90deg)}
+#guide-related details p {font:13px/1.48 var(--display);margin:2px 0 6px}
+#guide-related details b {display:block;margin-bottom:4px;font-weight:550}
+#guide-related details a {display:inline-block;margin-bottom:10px}
+#flow-lines .diplomatic-tie {--flow:var(--copper)}
+#flow-lines .diplomatic-tie .flow-stroke {stroke-width:2}
+#flow-lines .diplomatic-tie[data-kind=Encounter] .flow-stroke {stroke-dasharray:2 4}
+main[data-guide]:not([data-guide=trade]) #routes {opacity:.32}
+main[data-guide=trade] #routes {opacity:1}
+main[data-guide=trade] #routes>g:not(.inspected,:hover,.hovered) {opacity:.23}
+main[data-guide=trade] #routes>g.inspected {opacity:1;--weight:2.6;transition-property:opacity}
+#routes .voyage-note {
+  transform:scale(var(--inverse));font:600 12px var(--display);fill:var(--ink);
+  stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;paint-order:stroke
+}
+#routes .voyage:not(.inspected) .voyage-note {display:none}
+@container landscape (max-height:280px) {
+  #scene #map:has(.voyage.inspected)~#zoom {top:auto;bottom:6px}
+}
+main[data-guide=borders] #states {fill-opacity:.2;stroke-opacity:.68}
+@media (prefers-reduced-motion:no-preference) {
+  #guide-plate,#guide-body article {animation:read-ink .32s ease-out}
+  @keyframes read-ink {from {opacity:.38;translate:0 3px}}
+}
+@media (max-width:920px) {
+  main[data-guide] {grid-template-columns:minmax(0,1fr) clamp(256px,39vw,320px)}
+  #layer-guide {--margin:16px}
+  #guide-heading {font-size:11px}
+  #guide-date {font-size:11px}
+  #guide-title {font-size:19px}
+  #guide-text {font-size:13px}
+}
+@media (max-width:700px) and (min-height:561px),(max-width:519px),(max-aspect-ratio:1/1) {
+  main[data-guide] {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:var(--tools) minmax(0,1fr) min(40%,340px) var(--dock);
+    grid-template-areas:"tools" "scene" "guide" "timeline"
+  }
+  #layer-guide {border:0;border-top:1px solid #896c49;background:var(--paper)}
+  #guide-picker {margin-block:5px}
+  #guide-plate:not(:has(.city-bars)) {float:right;width:43%;margin:2px var(--margin) 9px 12px}
+  #guide-body article {padding-block:4px 12px}
+  #guide-text {margin:7px 0 11px}
+  #guide-facts {clear:both}
+  #guide-plate .city-bars {padding-block:6px}
+  #guide-plate .city-bars i {zoom:.6}
+}
+@media (max-height:560px) and (min-width:520px) {
+  main[data-guide] {grid-template-columns:minmax(0,1fr) clamp(235px,39vw,325px)}
+  #layer-guide {--margin:12px}
+  #guide-picker {margin-block:4px;font-size:14px}
+  #guide-body article {padding-block:10px}
+}
+@media (max-width:700px),(max-height:560px),(max-aspect-ratio:1/1) {
+  .guide-head {padding-block:1px}
+  #guide-title {font-size:17px}
+}
+
+/* Resources: small ink drawings with one word each. They take no color, and turn to candlelight on the dark map. */
+#resource-marks {position:absolute;inset:0;pointer-events:none;z-index:3}
+#resource-marks button {
+  position:absolute;display:grid;justify-items:center;gap:1px;padding:0;transform:translate(-50%,-13px);pointer-events:auto;cursor:pointer;
+  color:#38271a;--halo:#fbf0d4;filter:drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 2px var(--halo))
+}
+#resource-marks button[hidden] {display:none}
+#resource-marks svg {width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;filter:url(#hand-cut)}
+#resource-marks b {font:italic 400 13.5px/1 var(--title);white-space:nowrap}
+/* The dot on the exact place, and the line from it to the drawing. */
+#resource-marks i {position:absolute;left:calc(50% + var(--dx));top:calc(13px + var(--dy));width:7px;height:7px;margin:-3.5px;border-radius:50%;border:1.5px solid currentColor;background:var(--halo)}
+#resource-marks i::after {content:"";position:absolute;left:50%;top:50%;width:var(--line);border-top:1px solid currentColor;transform-origin:0 0;transform:rotate(var(--turn)) translateX(3px)}
+#resource-marks .on-spot i {display:none}
+#resource-marks .only-dot {width:26px;height:26px}
+#resource-marks .only-dot svg,#resource-marks .only-dot i::after {display:none}
+#resource-marks .only-dot b {position:absolute;top:21px;opacity:0}
+#resource-marks .only-dot:is(:hover,:focus-visible) b {opacity:1}
+#resource-marks button:is(:hover,:focus-visible) {color:#8c2f1f;z-index:3}
+#resource-marks button:focus-visible {outline:2px solid var(--copper);outline-offset:3px}
+#resource-marks [aria-pressed=true] {z-index:2;color:#8c2f1f}
+#resource-marks [aria-pressed=true] b {font-weight:700}
+main[data-tide=culture] #resource-marks button {color:#f3e4c3;--halo:#1f1720}
+main[data-tide=culture] #resource-marks button:is([aria-pressed=true],:hover,:focus-visible) {color:#ffd98a}
+.passing #resource-marks {opacity:.85}
+.brief {display:none}
+@media (max-width:640px) {
+  #map-switches .whole {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #map-switches .brief {display:inline}
+}
+/* The event's own name is read before anything else. */
+.focused #markers .featured-city,.focused #context-places button:has(.featured) {z-index:5!important}

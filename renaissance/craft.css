@@ -1,0 +1,339 @@
+/* The small parts, made from the same few materials: leather, gold leaf, ink and parchment. */
+
+/* Leather, finished along its edge with a roll tool. */
+header,main:not(.x) #time,main.chronology:not(.touring,.home-view) #time,main:not(.touring,.home-view) #time {
+  background:#2a1b15 url(leather.webp) 0 0/256px;box-shadow:none
+}
+header {position:relative;box-shadow:inset 0 14px 22px -14px #00000090}
+header::after,#time::before {
+  content:"";position:absolute;left:0;right:0;height:9px;pointer-events:none;opacity:.62;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='9'%3E%3Cg fill='%23d3ab63'%3E%3Cpath d='M11 1.2 14.4 4.5 11 7.8 7.6 4.5Z' fill='none' stroke='%23d3ab63' stroke-width='.8'/%3E%3Ccircle cx='11' cy='4.5' r='.9'/%3E%3Ccircle cx='0' cy='4.5' r='1'/%3E%3Ccircle cx='22' cy='4.5' r='1'/%3E%3Cpath d='M3 4.5h2.4M16.6 4.5H19' stroke='%23d3ab63' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E") center/22px 9px repeat-x;border-block:1px solid #c79f5b80
+}
+header::after {bottom:2px}
+#time {position:relative}
+#time::before {top:2px}
+@media (min-width:866px) and (min-height:561px) {
+  header {height:62px;padding-bottom:9px}
+  main.chronology:not(.touring,.home-view) {--dock:134px}
+  main.chronology:not(.touring,.home-view):has(#indicator:not([hidden])) {--dock:156px}
+  main.chronology:not(.touring,.home-view) #time {padding-top:17px}
+}
+@media (max-width:865px),(max-height:560px) {header::after,#time::before {height:3px;background:none;opacity:.5}}
+
+/* Gold leaf, for lettering stamped on leather and for the one thing to press next. */
+header h1 {
+  color:transparent;background:url(gilt.webp) 0 0/220px;background-clip:text;-webkit-background-clip:text;
+  filter:drop-shadow(0 1px 0 #000000a0)
+}
+header h1 .lily {color:var(--gold)}
+main:not(.x) #date output {color:transparent;background:url(gilt.webp) 40px 60px/260px;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 1px 0 #000000b0)}
+main:not(.touring,.home-view) #toggle,main.touring #toggle,main.home-view #time #toggle,#city-play,
+#cartouche #begin-music,#begin:first-child,#begin-music[hidden]+#begin {
+  background:url(gilt.webp) center/240px;color:#2a1a0e;border:0;border-radius:1px;
+  box-shadow:0 0 0 1px #3d270f,inset 0 0 0 1px #fbe6ae99,inset 0 0 0 3px #a8792f00,inset 0 0 0 4px #6d481a66,0 2px 3px #00000080;
+  text-shadow:0 1px 0 #ffeebf90
+}
+main:not(.touring,.home-view) #toggle:hover,main.touring #toggle:hover,#city-play:hover,#cartouche #begin-music:hover,#begin:first-child:hover,#begin-music[hidden]+#begin:hover {
+  background:url(gilt.webp) center/240px;color:#2a1a0e;filter:brightness(1.1)
+}
+:is(#toggle,#city-play,#begin,#begin-music):active {translate:0 1px;box-shadow:0 0 0 1px #3d270f,inset 0 1px 4px #4a2f0f99}
+main:not(.touring,.home-view) #toggle,#city-play,#cartouche button {font:700 17px/1 var(--title);letter-spacing:.02em}
+
+/* Controls are lettered in the same type as the titles. */
+#map-switches label,#people-toggle,#time #topics nav button,#language {font:400 17px/1 var(--title);letter-spacing:.01em}
+#map-switches strong {font:italic 400 16px/1 var(--title);letter-spacing:0;text-transform:none}
+#map-switches label {color:#a08c6e}
+#map-switches input:checked+span {color:#eddfc0}
+#map-switches input,#map-switches input:checked {width:10px;height:10px;border-color:#a5813f}
+#map-switches input:checked {background:url(gilt.webp) center/60px;box-shadow:0 1px 1px #000}
+#language {border:0;padding:0 8px;color:#dcc79c}
+.tools>*+* {box-shadow:-1px 0 #c79f5b33}
+#time #topics nav button[aria-pressed=true] {box-shadow:none;color:#f3e2b8;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:7px}
+#ticks span,#axis span {font:400 14px/1 var(--title);color:#a9936e;font-variant-numeric:lining-nums}
+main:not(.touring,.home-view) #time #ticks span.current {color:#f0d596;font-weight:700}
+#period,#clock-speed,#legend :is(small,span,p,strong),#readout {font-family:var(--title)}
+main.chronology #period {font:italic 400 14px/1 var(--title)}
+#clock-speed {font-size:15px}
+#legend div {font-size:16px}
+#legend small,#legend p {font-size:14px;letter-spacing:0}
+#metric {font:700 17px/1.2 var(--title);letter-spacing:0}
+#time :is(#resolution,#time-zoom,#indicator) {font:400 15px/1 var(--title);border-color:#c79f5b59;border-radius:0}
+main:not(.x) #time #resolution button[aria-pressed=true] {background:url(gilt.webp) center/160px;color:#2a1a0e}
+@media (max-width:1180px) {#map-switches label,#people-toggle {font-size:16px}}
+@media (max-width:985px) {#map-switches label,#time #topics nav button,#people-toggle,#language {font-size:15px} #map-switches label {gap:7px}}
+@media (max-width:640px) {#time #topics nav button {font-size:15px}}
+
+/* The time scale is a ruler: engraved ticks, a gilt needle. */
+#trend .rule {stroke:#c79f5b;stroke-opacity:.5;stroke-width:1;vector-effect:non-scaling-stroke}
+#trend .rule.long {stroke-opacity:.95}
+#trend .made {fill:url(#gold-ink)}
+main:not(.touring,.home-view) #time #cursor {width:2px;margin-left:-.5px;background:url(gilt.webp) center/60px;box-shadow:0 0 3px #000}
+main:not(.touring,.home-view) #time #cursor::after {background:url(gilt.webp) center/60px;border:1px solid #2a1a0e;width:11px;height:11px;left:-5px;bottom:-6px;box-shadow:0 1px 2px #000}
+
+/* Marks cut by hand are never perfectly smooth. */
+.what svg,.seal svg:not(.wax),#time #topics nav svg,#people-toggle svg,.topic svg,.guide-head svg,.city-facts svg,#landmarks svg {filter:url(#hand-cut)}
+svg:not([viewBox]) {stroke-width:1.45;stroke-linecap:butt;stroke-linejoin:miter}
+
+/* Towns are drawn in ink with a little wash, like the rest of the engraving. */
+.marker>.settlement,.landmark-pin>svg {--weathering:grayscale(1) sepia(.55) brightness(.92) contrast(1.12);mix-blend-mode:multiply}
+.marker>.settlement {filter:var(--weathering) url(#hand-cut)}
+.marker.featured-city>.settlement {filter:var(--weathering) url(#hand-cut)}
+.engraved-city>svg {opacity:.86}
+.event>i,.heat-map .marker.reference i {background:#efdfb9;border:1.5px solid #3a2818;box-shadow:none;width:7px;height:7px}
+.marker.event.crisis>i {background:#8c2f1f;border-color:#3a2818}
+
+/* Symbols pressed on the map with an inked stamp. */
+.bubble {background:#6b4a2cc9;border:1px solid #3a2818;box-shadow:inset 0 0 0 2px #ffffff14,inset 0 0 7px #00000059;mix-blend-mode:multiply;filter:url(#hand-cut)}
+.plague .bubble {background:#7f1f22cf;border-color:#4e1012}
+.quake .bubble {background:#a4402acc;border-color:#5d1e10}
+.print .bubble {background:#2f5a4ecc}
+.marker.pop b,.destination:not(.reference) b {
+  background:#efdfb9 url(skin.webp) center/300px;color:#2c2219;border-radius:0;padding:3px 8px;font-weight:500;
+  box-shadow:0 0 0 1px #6b4a2c,1px 2px 3px #2c1b0f59
+}
+.marker.pop.selected b,.marker:is(.selected,:hover,:focus-visible) b,.destination:is(.selected,:hover,:focus-visible) b {
+  background:#2a1b15 url(leather.webp) 0 0/200px;color:#f3e2b8;box-shadow:0 0 0 1px #c79f5b,1px 2px 4px #2c1b0f80
+}
+.heat-map .marker.key-city:is(.selected,:hover,:focus-visible) b {background:none;color:var(--copper);box-shadow:none}
+#guide-pin,#guide-partner {background:#efdfb9 url(skin.webp) center/300px;border:0;box-shadow:0 0 0 1px #6b4a2c,1px 2px 4px #2c1b0f59;font:700 17px/1.2 var(--title)}
+#map-tip,#time #preview,#map-switches .layer-hint {
+  background:#efdfb9 url(skin.webp) center/420px!important;color:#2c2219!important;border:0!important;border-radius:0!important;
+  box-shadow:0 0 0 1px #6b4a2c,2px 4px 10px #2c1b0f73!important;font:400 16px/1.4 var(--title)
+}
+#scale {font:italic 400 15px/0 var(--title);border-color:#3a2818;color:#3a2818;text-shadow:0 0 4px #e9dcc0,0 0 2px #e9dcc0}
+#location {font-family:var(--title)}
+
+/* Pickers and boxes on parchment. */
+.subject-map #toolbar,#location.route-note {background:#efdfb9 url(skin.webp) center/420px;border:1px solid #7c5630;border-radius:0;box-shadow:inset 0 0 10px #8a5a2633,0 3px 8px #2c1b0f40}
+:is(#toolbar,#tourbar,aside,#city-view,#layer-guide) select {font-family:var(--title);font-size:17px}
+#city-topic,#toolbar select {font-size:16px}
+.surface input,#population-display input,#guide-body input[type=checkbox] {
+  appearance:none;width:15px;height:15px;flex:none;margin:0;background:#f8edcf;border:1px solid #6b4a2c;border-radius:0;box-shadow:inset 0 1px 2px #6b4a2c4d
+}
+.surface input:checked,#population-display input:checked,#guide-body input[type=checkbox]:checked {background:#f8edcf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.2 7.4C3.6 8.3 4.7 9.8 5.4 11.6 6.8 7.6 8.9 4.6 12.4 1.8' fill='none' stroke='%238c2f1f' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E") center/13px no-repeat}
+#population-display label,.surface label,#population-display legend {font:400 16px/1.2 var(--title);gap:8px}
+#scene #zoom button {font:400 25px/1 var(--title);color:#3a2818}
+#scene #zoom button:hover:enabled {background:#8a5a262e}
+#scene #extent [aria-pressed=true] {background:#2a1b15 url(leather.webp) 0 0/200px;color:#f3e2b8}
+
+/* Lists and facts read as an index in a book. */
+#guide-facts dt,#guide-facts dd,#guide-related button,#guide-action,#guide-evidence summary,.place-layers button,.city-filters button,
+.city-facts>button,.city-facts summary,#city-list summary,#city-open,#count,.flow-actions button,#guide-related h4,#guide-date {font-family:var(--title);font-size:16px}
+#city-list summary {font-size:19px;line-height:1.25;min-height:46px}
+#city-list details[open] summary {font-weight:700}
+#guide-facts dd {font-weight:700;font-variant-numeric:lining-nums}
+.city-filters button,#guide-action,#city-list details button {font-size:16px}
+#city-list details button {font-family:var(--title);font-weight:700}
+.city-bars i {background:repeating-linear-gradient(-45deg,#5a3d22 0 1px,#5a3d2200 1px 3.2px);border:1px solid #5a3d22;border-bottom:0}
+.city-bars button[aria-current] i {background:repeating-linear-gradient(-45deg,#8c2f1f 0 1.8px,#8c2f1f59 1.8px 3px);border-color:#8c2f1f}
+.city-bars :is(b,button) {font-family:var(--title);font-size:14px;font-variant-numeric:lining-nums}
+.source {font:italic 400 15.5px/1.4 var(--title);border:0}
+.city-overview,#city-overview {background:#8a5a260f}
+.city-bar {background:none}
+
+/* The picture room: leather walls, gilt numerals. */
+#gallery {background:#241710 url(leather.webp) 0 0/256px}
+#studio {background:radial-gradient(ellipse at 50% 45%,#4a3324 0%,#1d120c 78%)}
+#art-plane {box-shadow:0 0 0 1px #1a0f08,0 0 0 9px #8f6a30,0 0 0 10px #d9b46c,0 0 0 13px #6a4a1d,0 18px 50px #000000b3}
+#gallery.walk #art-plane {box-shadow:0 18px 50px #000000b3}
+#art-title {font:700 34px/1.08 var(--title)}
+#art-maker {font:italic 400 19px/1.3 var(--title)}
+#art-details strong {font:400 19px/1.3 var(--title)}
+#art-details i {font:italic 400 17px/1 var(--title)}
+#art-details p,#art-note p {font:400 18px/1.5 var(--read)}
+#art-note h3 {font:700 26px/1.15 var(--title)}
+#art-place,#art-map,#art-position,#art-fit,#art-guide,#close-art {font:400 17px/1.3 var(--title)}
+#art-map small {font:italic 400 15px/1.3 var(--title)}
+#art-points button {font:700 17px/1 var(--title);background:url(gilt.webp) center/120px;color:#2a1a0e;border:1px solid #2a1a0e;box-shadow:0 0 0 1px #fbe6ae80,0 3px 6px #000000a6}
+.art-tools {background:#241710 url(leather.webp) 0 0/200px;border:1px solid #c79f5b66;border-radius:0}
+#art-strip button {border:3px solid #7a5a28}
+
+/* Selection, scrolling and focus. */
+::selection {background:#8c2f1f;color:#f8edcf}
+* {scrollbar-color:#8a683c transparent}
+:root:lang(zh) :is(#map-switches label,#people-toggle,#time #topics nav button,#language) {font-size:16px;letter-spacing:.06em}
+:root:lang(zh) :is(#city-list summary,#art-details strong) {font-size:17.5px;letter-spacing:.03em}
+@media (max-width:985px) {:root:lang(zh) :is(#map-switches label,#people-toggle,#time #topics nav button,#language) {font-size:15px;letter-spacing:.02em}}
+@media (max-width:1240px) {#map-switches strong {display:none}}
+@media (min-width:866px) and (max-width:1100px) {
+  header {gap:10px}
+  header h1 {font-size:21px!important;gap:7px}
+  #map-switches label {font-size:15.5px;gap:7px}
+  #map-switches>div {padding-inline:0}
+  #people-toggle {font-size:15.5px}
+}
+#city-view #city-picker {font:700 31px/1.15 var(--title)}
+:root:lang(zh) #city-view #city-picker {font-weight:400;font-size:29px}
+/* A name hangs below its mark, never across it. */
+.marker.pop b {margin-top:5px}
+.marker.pop:not(.selected) b {padding:1px 6px;font-size:13px}
+#pin-key,#layer-key {font:400 15px/1.3 var(--title)}
+#art-reading .source {font-size:15px}
+@media (max-width:760px) {#city-view #city-picker {font-size:22px}}
+@media (max-width:865px),(max-height:560px) {
+  #map-switches label,#people-toggle,#language {font-size:14px;gap:6px}
+  header h1 {font-size:19px}
+}
+@media (max-height:560px) and (min-width:520px) {
+  header h1 {font-size:16px}
+  #map-switches label {font-size:13px;gap:5px}
+  #people-toggle span {position:absolute;clip-path:inset(50%);width:1px}
+}
+@container landscape (max-width:547px) {
+  .opening #cartouche {padding:18px 20px 14px}
+  #cartouche p {font-size:16.5px;line-height:1.36;margin:12px auto 14px}
+  #cartouche small {margin:-4px 0 12px;font-size:13.5px}
+  #cartouche button {font-size:15.5px;padding:10px 15px}
+  #cartouche #explore {margin-top:9px}
+}
+
+/* The time scale needs air: a clear step from the tabs to the periods, the bars and the dates. */
+@media (min-width:866px) and (min-height:561px) {
+  main.chronology:not(.touring,.home-view) {--dock:clamp(164px,22vh,188px)}
+  main.chronology:not(.touring,.home-view):has(#indicator:not([hidden])) {--dock:clamp(186px,25vh,212px)}
+  main.chronology:not(.touring,.home-view):has(#time) #time:is(#time) {padding-block:22px 12px;column-gap:30px}
+  main.chronology:not(.touring,.home-view) #time #topics {margin-bottom:11px}
+  main.chronology:not(.touring,.home-view) #time #topics nav {gap:10px}
+  main.chronology:not(.touring) #date {gap:9px 6px;align-content:center;padding-right:26px}
+  main.chronology:not(.touring,.home-view) #track {margin-bottom:26px}
+  main.chronology:not(.touring,.home-view) #ticks span {bottom:-25px}
+}
+
+/* Cardo was cut for dark ink on pale paper. Light letters on leather need a little more
+   weight, so their strokes are thickened, and quiet ones are kept bright enough to read. */
+header :is(label,button,strong),#time :is(button,select,output+span,#period,#ticks span,#axis span,#eras span,#legend,#sides,#readout),
+#gallery :is(button,#art-place,#art-maker,strong,p,i) {-webkit-text-stroke:.35px currentColor}
+#map-switches label,#time #topics nav button {color:#cfba90}
+#map-switches input:checked+span,#people-toggle,#language {color:#f3e4c0}
+#map-switches input:not(:checked)+span {color:#a8946f}
+#map-switches strong,#sides,#period,#clock-speed,#legend :is(small,p) {color:#cdb78c!important}
+#time #topics nav button[aria-pressed=true] {color:#fbeac2;-webkit-text-stroke-width:.6px;text-decoration-thickness:2px}
+#time #topics nav button:hover,#map-switches label:has(:enabled):hover,.tools button:hover {color:#fbeac2!important}
+#ticks span,#axis span {color:#c4ae83!important}
+main:not(.touring,.home-view) #time #ticks span.current {color:#f6dda0!important}
+#eras span {color:#b9a57e;font-size:14.5px}
+#eras .current {color:#f0d596}
+#map-switches button svg {stroke-width:2.6;color:#cfba90}
+.playback button:not(#toggle) svg {width:21px;height:21px;stroke-width:2.2}
+/* Names stamped in gold are heavy enough already. */
+header h1,#toggle,#city-play,#gallery h2 {-webkit-text-stroke:0}
+
+/* On parchment, anything you can press is set bold or in red, never in thin grey. */
+#cartouche button,#scene #extent button,#city-play,main:not(.x) #toggle {font-weight:700}
+#cartouche #explore {font:italic 700 18px/1.2 var(--title);color:#5a4126}
+:is(aside,#layer-guide,#city-view,#threads) :is(button,summary,select) {-webkit-text-stroke:.25px currentColor}
+.city-filters button,#guide-evidence summary,#guide-related button span:first-child,#count {color:#4f3a22}
+.city-filters button[aria-pressed=true] {font-weight:700}
+.place-layers button,#guide-action,#city-open,#city-list details button,#guide-show {font-weight:700}
+:root:lang(zh) :is(header :is(label,button),#time button,#gallery button) {-webkit-text-stroke:.3px currentColor}
+
+@container landscape (min-width:548px) and (min-height:431px) {
+  .opening #cartouche {padding:22px 40px 18px}
+  #cartouche p {margin:14px auto 14px;font-size:18px;line-height:1.38}
+  #cartouche small {margin:-4px 0 14px}
+}
+
+/* One worn edge for everything made of paper, parchment or gold. No ruler-straight cuts. */
+:root {--sheet-edge:url(parchment.webp) 62 fill}
+.plate,.portrait,.plate-figure img,.artwork img,#city-list img,.life-link img,#thread-bar img {
+  -webkit-mask:var(--worn) center/100% 100% no-repeat;mask:var(--worn) center/100% 100% no-repeat
+}
+.plate:not(.framed),:is([data-tone=war],[data-tone=grief]) .plate:not(.framed) {box-shadow:none}
+.plate::after {content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #4a2c1480,inset 0 0 14px #4a2c1466}
+/* Paintings hang in a gilt frame, on the card and in the gallery of people alike. */
+.plate.framed,.portrait {
+  border:7px solid;border-image:url(gilt.webp) 26 round;box-shadow:none;background:#3b2612
+}
+.plate.framed::after,.portrait::after {content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #2a1a0e,inset 0 1px 5px #1a0f08b3}
+.portrait {position:relative}
+.life-link img,#thread-bar img {box-shadow:none}
+
+/* Dark ink on every small sheet: place and date first, then the story, then its subject. */
+#map-tip strong {font:700 17px/1.25 var(--title);color:#8c2f1f}
+#map-tip span {color:#2c2018}
+#map-tip small {font:400 14px/1.35 var(--title);color:#6b4a2c}
+
+/* Controls on the map are cut from the same sheet as the cards. */
+#scene :is(#zoom,#extent,#map-key,#follow-printing),.subject-map #toolbar,#location.route-note,#map-tip,#map-switches .layer-hint,#time #preview {
+  background:none!important;border:8px solid transparent!important;border-image:var(--sheet-edge)/8px stretch!important;
+  box-shadow:none!important;filter:drop-shadow(0 1px 1px #2c1b0f8c) drop-shadow(0 4px 6px #2c1b0f59)
+}
+#scene #zoom {overflow:visible}
+#scene #zoom button+button {border-top:1px solid #7c563045}
+#scene #extent button {padding:4px 11px}
+#scene #extent [aria-pressed=true] {background:none;color:#8c2f1f;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#scene #map-key>* {padding:0 4px!important}
+.subject-map #toolbar {padding:0}
+.marker.pop b,.destination:not(.reference) b,#guide-pin,#guide-partner {border-radius:3px 2px 4px 2px/2px 4px 2px 3px}
+:is(#dismiss-event,#card-home) {box-shadow:none;background:none;isolation:isolate}
+:is(#dismiss-event,#card-home)::before {
+  content:"";position:absolute;inset:-1px;z-index:-1;border-radius:50%;background:#efdfb9 url(skin.webp) center/300px;
+  box-shadow:inset 0 0 7px #7c4e2499,inset 0 0 0 1px #7c4e24;filter:url(#worn-edge) drop-shadow(0 1px 2px #2c1b0f99)
+}
+:is([data-tone=war],[data-tone=grief]) :is(#dismiss-event,#card-home)::before {background:#2b1d17;box-shadow:inset 0 0 0 1px #8a6a45}
+:is(#dismiss-event,#card-home):hover {background:none;color:#8c2f1f}
+
+/* Gold leaf laid by hand: the metal has an uneven edge, the lettering stays crisp. */
+main:not(.touring,.home-view) #toggle,main.touring #toggle,main.home-view #time #toggle,#city-play,
+#cartouche #begin-music,#begin:first-child,#begin-music[hidden]+#begin {
+  position:relative;isolation:isolate;background:none!important;box-shadow:none!important
+}
+:is(main:not(.touring,.home-view) #toggle,main.touring #toggle,main.home-view #time #toggle,#city-play,
+#cartouche #begin-music,#begin:first-child,#begin-music[hidden]+#begin)::before {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url(gilt.webp) center/240px;
+  box-shadow:inset 0 0 0 1px #5a3a14,inset 0 0 0 3px #f3d99166,inset 0 0 0 4px #6d481a73;
+  filter:url(#worn-edge) drop-shadow(0 2px 2px #000000a6)
+}
+#cartouche button:not(#begin-music,#begin:first-child,#begin-music[hidden]+#begin,#explore) {position:relative;border:0;isolation:isolate}
+#cartouche button:not(#begin-music,#begin:first-child,#begin-music[hidden]+#begin,#explore)::before {
+  content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid #6b4a2c;filter:url(#worn-edge)
+}
+#cartouche button:hover {background:none}
+#cartouche button:hover::before {background-color:#8a5a2626}
+
+/* Panels and dialogs are whole sheets laid on the leather, edges and all. */
+main {background:#2a1b15 url(leather.webp) 0 0/256px}
+:is(main,main:not(.touring,.florence,.home-view)) aside,#layer-guide {
+  background:none!important;border:16px solid transparent!important;border-image:var(--sheet-edge)/22px stretch!important;box-shadow:none!important;
+  margin:4px 3px 3px 0
+}
+.folio-head,.guide-head {background:none!important}
+dialog:not(#gallery),#city-view {
+  background:none!important;border:26px solid transparent!important;border-image:var(--sheet-edge)/30px stretch!important;box-shadow:none!important;
+  filter:drop-shadow(0 2px 3px #000000b3) drop-shadow(0 22px 40px #000000a6)
+}
+#threads {padding:20px 24px 24px}
+dialog[aria-labelledby="notes-title"] {padding:20px 32px}
+#city-overview {background:none}
+
+/* The card: one even step between label, headline and text. */
+@container landscape (min-height:471px) and (min-width:760px) {
+  #beat-note {height:226px}
+  #beat-card {padding:17px 34px 14px 18px;gap:28px;grid-template-columns:33% minmax(0,1fr)}
+  .picture {grid-template-rows:minmax(0,1fr) 34px;gap:7px}
+  .plate-label {font-size:14px;line-height:17px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
+  #beat-card .caption {padding-top:5px}
+  .headline,:root:lang(zh) .headline {margin-top:11px}
+  #beat-card .caption-text,:root:lang(zh) #beat-card .caption-text {margin-top:9px}
+  #beat-card .in-power {margin-top:10px}
+  #beat-card .meanwhile {margin-top:12px;padding-top:9px}
+}
+@media (max-width:700px) {
+  dialog:not(#gallery),#city-view {border-width:14px!important;border-image-width:18px!important}
+  :is(main,main:not(.touring,.florence,.home-view)) aside,#layer-guide {border-width:9px!important;border-image-width:13px!important;margin:0}
+  #threads {padding:12px 10px 20px}
+  dialog[aria-labelledby="notes-title"] {padding:12px 14px}
+}
+.portrait:not(:has(img)) {background:#e2cd9c url(skin.webp) center/420px}
+.portrait b {color:#8c2f1f}
+#sides {margin-left:22px;flex:none}
+@media (min-width:866px) and (max-width:1100px) {
+  main.chronology:not(.touring,.home-view) #time #topics nav {gap:2px}
+  #time #topics nav button {padding-inline:7px;font-size:16px}
+  #sides {gap:12px;margin-left:12px}
+}
+@media (min-width:866px) {main.chronology:not(.touring) #toggle {min-width:112px;height:40px;padding-inline:16px}}
+#cartouche div {gap:10px}
+#cartouche button {padding:12px 15px;font-size:16px}
+/* Embedded, because browsers refuse masks loaded from a file on disk. */
+:root {--worn:url(data:image/webp;base64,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h77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5DeAD+/+sAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==)}

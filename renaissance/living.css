@@ -1,0 +1,465 @@
+/* Population, as heat rising through the paper. */
+#heatmap {position:absolute;left:-2560px;top:-1536px;width:9216px;height:4608px;pointer-events:none;mix-blend-mode:multiply}
+#heatmap canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#heatmap .shown {opacity:1}
+.heat-key {display:block!important;position:relative;width:212px;padding-bottom:17px}
+.heat-key::before {display:none}
+.heat-key b {display:block;margin-bottom:4px;font-weight:400;white-space:nowrap}
+.heat-key i {display:block;height:9px;background:linear-gradient(90deg,#c4a0ce00,#9e68b0a0 30%,#703a8ad8 68%,#42185c)}
+.heat-key small {position:absolute;bottom:0;translate:-50%;font-size:13px;line-height:1;color:#4f3820;white-space:nowrap}
+.heat-key small::before {content:"";position:absolute;left:50%;bottom:14px;height:13px;border-left:1px solid #3a281899}
+.heat-key small:last-child {translate:-100%}
+.heat-key small:last-child::before {left:auto;right:0}
+#layer-key {font-size:15px!important;color:#3f2d1b!important;border:0;padding:3px 6px}
+.population-place {opacity:.78;color:#4a3320}
+.population-place:hover,button:hover>.population-place,main[data-guide=population] .population-place {opacity:1}
+.population-place .resident-count {margin-left:6px;font:400 13px/1 var(--title);color:#4a3320}
+#markers b .resident-count {
+  position:absolute;left:50%;top:100%;translate:-50% -3px;font:400 13.5px/1 var(--title);color:#4a3320;white-space:nowrap;
+  text-shadow:0 0 2px #f6ead0,0 0 4px #f6ead0,0 0 6px #f6ead0
+}
+
+/* Towns are single touches of ink. */
+#markers .marker:is(.event,.reference)>i,.heat-map .marker.event.selected>i {
+  width:5px;height:5px;border:0;background:#573a22;box-shadow:none
+}
+/* While a story is open, only named places keep their mark, and a drawn city needs none. */
+.focused #markers .marker:not(:hover,:focus-visible):not(:has(>b:not([hidden])))>i,
+.focused #markers:not(.distant) .engraved-city>i,
+.focused #context-places button:not(:hover,:focus-visible,:has(.network-place)) {opacity:0}
+
+/* The place in question: a warm glow under the wax, and its name in the same ink. */
+.beat-ring,.beat-ring.transfer {
+  inset:-34px;border:0;outline:0;box-shadow:none;mix-blend-mode:multiply;
+  background:radial-gradient(circle,color-mix(in srgb,var(--event-color) 75%,transparent),color-mix(in srgb,var(--event-color) 26%,transparent) 38%,transparent 68%)
+}
+.focused .featured-city>:is(.settlement,i) {visibility:hidden}
+main:not([data-guide=population]) #context-population button::after {opacity:0}
+
+/* Borders are inked, with the narrow band of wash a colorist laid inside each one. */
+.state-line {stroke:#3f2a18;stroke-width:1.5;stroke-opacity:.72}
+.state-band {stroke:color-mix(in srgb,var(--ink) 58%,#8a6a45);stroke-width:12;stroke-opacity:.26}
+.political .state-band {stroke-opacity:.5}
+.political .state-wash {fill-opacity:.2}
+/* The state is outlined, not filled: filled land would read as part of the map's own measure. */
+#italian-states .here .state-wash {fill-opacity:.07}
+#italian-states .here .state-band {stroke:var(--event-color);stroke-opacity:.42}
+#italian-states .here .state-line {stroke-width:2.4;stroke-opacity:1}
+#state-names span {opacity:.95}
+
+/* Roads and sea lanes. */
+#routes>g {color:#2c5a4c;opacity:.86;--weight:1.7}
+#routes>g[data-weight=faint] {opacity:.55;--weight:1.3}
+#routes>g[data-weight=strong] {opacity:1;--weight:2.2}
+.opening #routes {opacity:.8}
+
+/* The sheet and the map share the light. */
+.focused.clock-running .marker:not(.featured-city,:hover,:focus-visible) {opacity:.88}
+/* Candlelight: full around the event, lower toward the edges of the map. */
+#focus-veil {mix-blend-mode:multiply;background:radial-gradient(circle max(150cqh,46cqw) at var(--spot-x) var(--spot-y),transparent 32%,rgb(74 48 28/.12) 58%,rgb(58 36 22/.3) 100%)}
+.focused #focus-veil {opacity:1}
+main[data-tide=culture].focused #focus-veil {opacity:.5}
+/* Over the years the whole map is compared, so all of it is lit alike. */
+main.passing.focused #focus-veil {opacity:0}
+
+@container landscape (min-width:860px) and (min-height:308px) {
+  /* Italy and the sheet stand together on a wide screen, clear of the key. Italy is about 64cqh wide.
+     On the widest screens the map's eastern edge sets how far in the sheet can come. */
+  #scene>* {
+    --note-w:clamp(330px,33cqw,max(470px,50cqh));
+    --note-edge:max(32px,min(50cqw - 32cqh - var(--note-w)/2 - 65px,100cqw - 64cqh - var(--note-w) - 530px,max(42cqw,225cqh) - var(--note-w) - 90px))
+  }
+  #beat-note {--side-note:2;inset:0 var(--note-edge) 0 auto;margin:auto 0;width:var(--note-w);height:min(calc(100% - 60px),225px + 20.5cqw,max(540px,64cqh))}
+  /* The words take what they need and the picture fills the rest, so the page is never half empty. */
+  #beat-card {
+    grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:clamp(8px,2cqh,16px);
+    padding:clamp(12px,2.6cqh,24px) clamp(18px,2.1cqw,32px) clamp(18px,3.4cqh,30px)
+  }
+  #beat-card::before {background-image:url(sheet.webp)}
+  :is([data-tone=war],[data-tone=grief]) #beat-card::before {background-image:url(sheet-dark.webp)}
+  #beat-card .caption {grid-template:auto auto/auto minmax(0,1fr);gap:0 12px;padding:0}
+  #beat-card .when {grid-column:1/-1;text-align:left;margin-top:clamp(4px,1.2cqh,10px);font-size:18px}
+  #beat-card .when time {font-size:clamp(25px,4.6cqh,34px);margin-right:9px}
+  .headline,.major .headline {font-size:clamp(23px,4.3cqh,33px);line-height:1.08;margin-top:clamp(4px,1.1cqh,10px)}
+  :root:lang(zh) .headline,:root:lang(zh) .major .headline {font-size:clamp(22px,4.1cqh,31px);line-height:1.26;margin-top:clamp(4px,1.1cqh,10px)}
+  #beat-card .caption-text {font-size:clamp(15.5px,2.7cqh,19px);line-height:1.34;margin-top:clamp(5px,1.3cqh,12px)}
+  :root:lang(zh) #beat-card .caption-text {font-size:clamp(15px,2.6cqh,18px);line-height:1.6;margin-top:clamp(5px,1.3cqh,12px)}
+  #beat-card .in-power {font-size:clamp(15px,2.4cqh,17.5px);margin-top:clamp(5px,1.3cqh,12px)}
+  #beat-card .meanwhile {margin-top:clamp(6px,1.6cqh,16px);padding-top:clamp(5px,1.3cqh,12px)}
+  #beat-card .meanwhile small {display:block;margin-bottom:2px}
+  .picture {grid-template-rows:minmax(0,1fr) auto;gap:6px}
+  .plate-label {min-height:17px;max-height:34px}
+  /* Without a picture the words take the middle of the page, set larger. */
+  #beat-card:not(:has(.plate)) {grid-template:auto/minmax(0,1fr);align-content:center}
+  #beat-card:not(:has(.plate)) .picture {display:none}
+  #beat-card:not(:has(.plate)) .headline {font-size:clamp(28px,5.6cqh,44px)}
+  #beat-card:not(:has(.plate)) .caption-text {font-size:clamp(17px,3cqh,22px)}
+  /* Map controls keep to the map's side of the sheet. */
+  #scene:has(#extent:not([hidden])) #zoom {inset:26px auto auto 186px;display:flex}
+  #scene:has(#extent:not([hidden])) #zoom button {width:32px;height:28px;border:0}
+  #scene:has(#beat-note:not([inert])) #follow-printing {left:auto;transform:none;right:calc(var(--note-w) + var(--note-edge) + 30px)}
+}
+
+/* Motion that belongs to the thing it moves. */
+.altarpiece {position:absolute;inset:0;margin:auto;aspect-ratio:2700/1120;max-width:100%;max-height:100%;perspective:700px}
+.altarpiece img {position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.altarpiece>img {clip-path:inset(0 24.9%)}
+.altarpiece .wing {position:absolute;inset:0 auto 0 0;width:25%;overflow:hidden;transform-origin:right center;--hinge:180deg}
+.altarpiece .wing:last-child {left:auto;right:0;transform-origin:left center;--hinge:-180deg}
+.altarpiece .wing img {width:400%;max-width:none}
+.altarpiece .wing:last-child img {left:-300%}
+@media (prefers-reduced-motion:no-preference) {
+  /* Cities warm and cool over a couple of seconds. After 1348 the whole peninsula dims. */
+  #heatmap canvas {transition:opacity 2.2s ease-in-out}
+  /* Ink runs out from the place itself to the borders of its state. */
+  #italian-states .here .state-wash {animation:ink-run 1.5s var(--arrive,0s) cubic-bezier(.2,.6,.3,1) both}
+  @keyframes ink-run {
+    from {clip-path:circle(0 at var(--from-x) var(--from-y)) view-box}
+    to {clip-path:circle(820px at var(--from-x) var(--from-y)) view-box}
+  }
+  /* The ship keeps to its lane between Mallorca and Palermo. */
+  .caravel {animation:drift 64s ease-in-out infinite alternate,swell 7s ease-in-out infinite alternate}
+  @keyframes drift {from {translate:-70px -6px} to {translate:95px 6px}}
+  @keyframes swell {from {rotate:-1.2deg} to {rotate:1.2deg}}
+  .clock-running #cursor {transition:left .7s cubic-bezier(.4,0,.2,1)}
+  /* Paintings by candlelight, prints soaking up ink, war seen through smoke. */
+  .plate img {animation:lit 1.1s var(--arrive,0s) ease-out both}
+  .clock-running .plate>img {animation:lit 1.1s var(--arrive,0s) ease-out both,linger calc(var(--beat-time) + 1.4s) linear both}
+  :is([data-kind=book],[data-kind=print],[data-kind=learning],[data-kind=law],[data-kind=discovery],[data-kind=invention]) .plate img {animation-name:inked}
+  .clock-running :is([data-kind=book],[data-kind=print],[data-kind=learning],[data-kind=law],[data-kind=discovery],[data-kind=invention]) .plate>img {animation-name:inked,linger}
+  :is([data-tone=war],[data-tone=grief]) .plate img {animation-name:smoke}
+  .clock-running:is([data-tone=war],[data-tone=grief]) .plate>img {animation-name:smoke,linger}
+  @keyframes lit {from {filter:brightness(.25) sepia(.8) saturate(1.5)} 55% {filter:brightness(1.12) sepia(.25)}}
+  @keyframes inked {from {filter:contrast(.25) brightness(1.55) sepia(.6)}}
+  @keyframes smoke {from {filter:grayscale(1) brightness(.3) blur(3px)} to {filter:grayscale(.3)}}
+  @keyframes linger {from {scale:1.01} to {scale:1.075}}
+  .altarpiece .wing {animation:unfold 2.4s calc(var(--arrive,0s) + .3s) ease-in-out both}
+  .altarpiece .wing::after {
+    content:"";position:absolute;inset:0;background:repeating-linear-gradient(88deg,#4a2d1b 0 3px,#59371f 3px 5px);
+    box-shadow:inset 0 0 0 2px #a57d3a,inset 0 0 0 5px #3b2413;animation:reverse 2.4s calc(var(--arrive,0s) + .3s) ease-in-out both
+  }
+  @keyframes unfold {from {transform:rotateY(var(--hinge))}}
+  @keyframes reverse {0%,49.9% {opacity:1} 50%,to {opacity:0}}
+}
+main[data-guide=population] #state-names {opacity:0}
+#scene #follow-printing {width:max-content;color:#2f2115;font:700 16px/1.2 var(--title);padding:7px 16px}
+#scene #follow-printing b {background:none;color:#8c2f1f;font-size:20px;padding:0 6px 0 0}
+#scene #follow-printing[aria-pressed=true] b {color:#c0862a}
+
+/* Cut from printed sea charts. The monster keeps to open water on the map of Europe. */
+.monster {width:500px;left:2590px;top:1815px;opacity:0}
+.wide-scale .monster.ornament {display:block;opacity:.8!important}
+:root:lang(en) #detail article>p[style*=initial]::first-letter {font-size:0;margin:0;padding:0;float:none}
+@container landscape (max-width:859px) {
+  :root:lang(en) #beat-card .caption-text {line-height:1.24;margin-top:4px}
+  #beat-card .meanwhile {margin-top:2px;padding-top:3px;line-height:1.2}
+}
+
+/* Line breaks in the Chinese text become spaces on narrow screens, where none belong. */
+:root:lang(zh) .opening #cartouche h2 {margin-right:0}
+:root:lang(zh) #cartouche p {word-spacing:-.3em}
+
+/* Chinese characters fill their whole square, so the title page needs the space spelled out. */
+@container landscape (min-height:431px) {
+  :root:lang(zh) #cartouche h2 span {margin-top:clamp(12px,2.6cqh,20px)}
+  :root:lang(zh) #cartouche h2::after {margin-top:clamp(12px,2.6cqh,20px);padding-top:clamp(10px,2cqh,16px)}
+}
+/* On narrow screens Play keeps the middle of its row, with music and speed together at the right. */
+@media (max-width:865px) and (min-height:431px) {
+  main.chronology:not(.touring) #date output {flex:1 1 55px;text-align:left}
+  main.chronology:not(.touring) #music-toggle {flex:1 1 0;justify-content:flex-end;order:1;padding-right:6px}
+  main.chronology:not(.touring) #clock-speed {order:2}
+}
+
+/* Layers are switched on and off, so they look like boxes to tick. */
+#map-switches input,#map-switches input:checked {
+  appearance:none;width:17px;height:17px;flex:none;rotate:none;transform:none;border:1.5px solid #c39a4c;border-radius:2px 3px 2px 2px;
+  background:#170d09;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff14;cursor:pointer
+}
+#map-switches input:checked {background:#170d09 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 8.6L6.3 12.6L14 2.6' fill='none' stroke='%23f3cf78' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;border-color:#e0b75e}
+#map-switches input:not(:checked) {border-color:#93794c}
+#map-switches input:not(:checked)+span {color:#a08c68}
+#map-switches label:hover input:enabled {border-color:#ffe09a;box-shadow:inset 0 1px 3px #000,0 0 0 3px #e0b75e30}
+#map-switches label {cursor:pointer}
+#map-switches strong {padding-right:4px}
+@media (min-width:986px) {#map-switches strong {display:block}}
+@media (max-width:640px) {#map-switches input,#map-switches input:checked {width:16px;height:16px}}
+@media (forced-colors:active) {#map-switches input {appearance:auto}}
+#map-switches strong {border-right:0}
+
+/* The reading page: one margin for everything on it, and most of its height for the story. */
+@media (min-width:866px) {
+  main:not(.touring,.florence,.home-view):has(aside:not([hidden])) {grid-template-columns:minmax(0,1fr) clamp(372px,36vw,500px)}
+  main:not(.touring,.florence,.home-view) aside {--inset:clamp(14px,1.7vw,26px);--tools:40px;grid-template-rows:var(--tools) minmax(0,1fr) auto 38px}
+  /* Lines fade at the foot of the page, so it is clear that the story goes on. */
+  main:not(.touring,.florence,.home-view) #detail {mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+  main:not(.touring,.florence,.home-view) aside :is(.folio-head,footer) {padding-inline:var(--inset)}
+  main:not(.touring,.florence,.home-view) #detail .plate-figure {margin:12px var(--inset) 0;border:0}
+  main:not(.touring,.florence,.home-view) #detail .plate-figure img {height:clamp(104px,16.5vh,210px)}
+  main:not(.touring,.florence,.home-view) #detail .plate-figure figcaption {padding:4px 0 0;font-size:14px;line-height:1.2}
+  main:not(.touring,.florence,.home-view) #detail>article {padding:10px var(--inset) 30px}
+  main:not(.touring,.florence,.home-view) #continuation .thread {padding-inline:var(--inset)}
+}
+#detail .topic {margin-bottom:6px}
+#detail h3 {font-size:clamp(26px,2.3vw,32px)}
+#detail article>p {margin:9px 0}
+:root:lang(en) #detail article>p {font-size:17px;line-height:1.47}
+:root:lang(en) #detail article>p[style*=initial]::before {
+  content:"";float:left;width:48px;height:48px;margin:2px 9px 0 0;background:var(--initial) center/contain no-repeat;mix-blend-mode:multiply
+}
+#place-name {font-size:18px}
+#city-open {font-weight:400!important;font-size:16px!important}
+
+/* The full list of sources. */
+#all-sources summary {justify-content:start;min-height:34px;color:var(--copper);font:700 17px/1.2 var(--title);cursor:pointer}
+#source-list {max-height:min(56vh,520px);overflow:auto;padding:2px 14px 6px;border-block:1px solid #7c563059}
+#source-list summary {color:#2c2018;border-bottom:1px solid #7c563030}
+#source-list summary b {margin-left:8px;font-weight:400;color:#7c5630}
+#source-list ul {list-style:none;margin:6px 0 14px;padding:0}
+#source-list li {margin:0 0 8px;font:400 15px/1.35 var(--title);overflow-wrap:anywhere}
+#source-list li span {display:block}
+#source-list .source {display:inline;font:italic 400 14.5px/1.35 var(--title);border:0}
+#source-list .source svg {width:11px;height:11px}
+#download-sources {margin:8px 0 4px;padding:7px 14px;border:1px solid #7c5630;font:700 15px/1.2 var(--title);color:#4a2f1a}
+#download-sources:hover {background:#8a5a2622}
+
+/* One long change at a time, washed over the land like ink over a print. */
+#tide-wash {position:absolute;left:-2560px;top:-1536px;width:9216px;height:4608px;pointer-events:none;mix-blend-mode:multiply;opacity:0}
+#tide-wash.shown {opacity:1}
+main[data-tide=war] .state-wash {fill-opacity:.1}
+main[data-tide=war] .state-band {stroke-opacity:.42}
+#layer-key .tide-key small {left:0;translate:0}
+#layer-key .tide-key small:nth-of-type(2) {left:auto;right:0}
+.tide-key small::before {display:none}
+@media (prefers-reduced-motion:no-preference) {#tide-wash {transition:opacity 1.1s ease-in-out}}
+
+main[data-tide=culture] #tide-wash {mix-blend-mode:normal}
+/* Routes belong to the Trade map. Elsewhere only a voyage of the year is drawn. */
+main:not([data-tide=trade],[data-guide=trade]) #routes>g:not(.voyage),main[data-guide=trade] #tide-routes {display:none}
+main[data-tide=trade]:not([data-guide=trade]) #routes>g:not(.voyage)>:is(.route-ink,circle,.route-ship) {opacity:0}
+#tide-routes .route-ink {fill:none;stroke:#0b6350;stroke-linecap:round;stroke-width:calc((.9 + var(--busy) * 1.25) * var(--unit));stroke-dasharray:calc(7 * var(--unit)) calc(5 * var(--unit))}
+#tide-routes .land-route .route-ink {stroke:#1c5243;stroke-width:calc((1 + var(--busy) * .75) * var(--unit));stroke-dasharray:var(--unit) calc(5 * var(--unit))}
+.tide-key.culture i {background:linear-gradient(90deg,#4a3f52,#8d6b46 35%,#e6b04a 75%,#ffe6a6)}
+.tide-key.trade i {height:9px;background:#0e6854;clip-path:polygon(0 44%,100% 0,100% 100%,0 56%)}
+.tide-key:has(em) {padding-bottom:37px!important}
+.tide-key em {position:absolute;left:0;right:0;bottom:0;font-size:14.5px;line-height:1.1;color:#8c2f1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tide-key:has(em) small {bottom:19px!important}
+@media (prefers-reduced-motion:no-preference) {
+  .clock-running #tide-routes .sea-route .route-ink {animation:under-way 2.6s linear infinite}
+  @keyframes under-way {to {stroke-dashoffset:calc(-12 * var(--unit))}}
+}
+
+/* At dusk the map is lettered in candlelight rather than ink. */
+main[data-tide=culture] #map :is(.marker,.destination,.network-place) b,
+main[data-tide=culture] #map .network-place,
+main[data-tide=culture] :is(#state-names span,.landmark,.population-place,#markers b .resident-count,#scale) {
+  color:#f3e4c3;background:none;text-shadow:0 0 2px #1f1720,0 0 4px #1f1720,0 0 7px #1f1720d0;
+}
+main[data-tide=culture] #state-names span {color:#d9c8ab;opacity:.8}
+main[data-tide=culture] #map :is(.marker.featured-city b,.network-place.featured) {color:color-mix(in srgb,var(--event-color,#e8b45c) 25%,#ffeecb)}
+main[data-tide=culture] #scale {border-color:#e4d3b0}
+main[data-tide=culture] .ornament {opacity:.5}
+#layer-key .tide-key:not(:has(em)) {margin-bottom:9px}
+
+#show-event {white-space:nowrap}
+.note-section {border-top:1px solid #7c563040}
+.note-section>summary {list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0;cursor:pointer}
+.note-section>summary::-webkit-details-marker {display:none}
+.note-section>summary::after {content:"";width:8px;height:8px;margin-right:8px;border:solid #8a5a26;border-width:0 1.5px 1.5px 0;rotate:45deg;transition:rotate .25s}
+.note-section[open]>summary::after {rotate:225deg}
+.note-section>summary h3 {margin:0!important;font-size:20px!important}
+.note-section>:last-child {margin-bottom:20px}
+
+/* While a change runs by itself, the stories step aside. */
+.passing :is(#beat-note,#beat-seal,#show-event,#location) {visibility:hidden}
+.passing #markers .event:not(.key-city) {display:none}
+.passing #period {visibility:hidden}
+.passing #time output {font-variant-numeric:tabular-nums lining-nums}
+.passing #cursor {transition:none!important}
+.tide-chart {display:flex;flex-wrap:wrap;justify-content:space-between;width:150px;margin-top:5px}
+.tide-chart i {font:italic 400 12px/1 var(--title);color:#6b4a2c}
+.tide-curve {width:150px;height:34px;overflow:visible}
+.tide-curve path {fill:none;stroke:#8c2f1f;stroke-width:1.6;stroke-linejoin:round}
+.tide-curve .under {fill:#8c2f1f22;stroke:none}
+.tide-curve circle {fill:#8c2f1f}
+.passing #city-light {display:none}
+.passing .marker b::after {display:none}
+.tide-key.printing>i {background:linear-gradient(90deg,#1a4aa81a,#1a4aa8a0 50%,#103080)!important}
+.passing #follow-printing {display:none}
+.passing #overview-evidence {display:none}
+
+/* The key names all six changes, each in the color it has on the map. */
+#map-key {--residents:#6a3684;--culture:#e2ab3f;--printing:#1a4aa8;--trade:#0e6854;--plague:#1f1c1f;--war:#c22a14}
+#map-key [data-tide=residents] {--ink:var(--residents)}
+#map-key [data-tide=culture] {--ink:var(--culture);--on:#2a1a0c}
+#map-key [data-tide=printing] {--ink:var(--printing)}
+#map-key [data-tide=trade] {--ink:var(--trade)}
+#map-key [data-tide=plague] {--ink:var(--plague)}
+#map-key [data-tide=war] {--ink:var(--war)}
+main[data-tide=residents] #map-key {--now:var(--residents)}
+main[data-tide=culture] #map-key {--now:var(--culture);--now-on:#2a1a0c}
+main[data-tide=printing] #map-key {--now:var(--printing)}
+main[data-tide=trade] #map-key {--now:var(--trade)}
+main[data-tide=plague] #map-key {--now:var(--plague)}
+main[data-tide=war] #map-key {--now:var(--war)}
+#scene #map-key {position:absolute;padding:9px 12px 11px}
+#scene #map-key .heat-key {width:auto}
+#map-key .heat-key b {font-size:17px;font-weight:700;color:#2c2018}
+#tide-pick {display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:9px;padding-top:9px!important;border-top:1px solid #7c563045;pointer-events:auto}
+#tide-pick[hidden],main[data-guide] #tide-pick,.opening:has(#cartouche:not([hidden])) #tide-pick {display:none}
+#tide-list {grid-column:1/-1;display:grid;grid-template-columns:minmax(114px,1fr) repeat(2,minmax(99px,1fr));gap:5px}
+:root:lang(zh) #tide-list {grid-template-columns:repeat(3,minmax(72px,1fr))}
+#tide-list>span {display:flex;min-width:0}
+#tide-list button {flex:1;display:flex;align-items:center;gap:7px;min-width:0;min-height:30px;padding:0 8px;border:1px solid #7c563066;border-radius:2px;background:#fff8e64d;color:#2c2018;font:400 15.5px/1 var(--title);white-space:nowrap;cursor:pointer}
+#tide-list button::before {content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px #2a1a0c40}
+#tide-list button:hover {border-color:var(--ink);background:#fff8e6b0}
+#tide-list button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--on,#fff6e0);font-weight:700}
+#tide-list button[aria-pressed=true]::before {display:none}
+#tide-list button[aria-pressed=true] {border-right:0;border-radius:2px 0 0 2px;padding-right:2px}
+#tide-list .tide-off {flex:none;width:27px;justify-content:center;padding:0;border-color:var(--ink);border-left:0;border-radius:0 2px 2px 0;background:var(--ink);color:var(--on,#fff6e0);font:400 20px/1 var(--title)}
+#tide-list .tide-off::before {display:none}
+#tide-list .tide-off[hidden] {display:none}
+#tide-list .tide-off:hover {background:color-mix(in srgb,var(--ink) 78%,#fff)}
+.unseen {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tide-list button[aria-pressed=true]:hover {background:color-mix(in srgb,var(--ink) 86%,#fff)}
+#tide-story,#tide-run {display:flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:0 9px;border-radius:2px;font:400 14.5px/1 var(--title);color:#5a3a1c;white-space:nowrap;cursor:pointer}
+#tide-story {justify-content:start;padding-left:2px}
+#tide-story[aria-pressed=true]::before {content:"";width:5px;height:10px;margin:0 3px 3px 4px;border:solid #5a3a1c;border-width:0 2px 2px 0;rotate:42deg}
+#tide-story[aria-pressed=false] {justify-content:center;padding:0 9px;border:1px solid #8c2f1f;color:#8c2f1f;font-weight:700}
+#tide-story[aria-pressed=false]:hover,#tide-run:hover {background:#8a5a2622}
+#tide-run {border:1px solid #7c563066}
+#tide-run svg {width:12px;height:12px;fill:currentColor}
+#tide-pick button:focus-visible,#tide-now:focus-visible {outline:2px solid var(--copper);outline-offset:2px}
+.passing #tide-story {visibility:hidden}
+#tide-now {display:none}
+#scene #map-key #tide-news {position:absolute;left:0;right:0;bottom:calc(100% - 3px);height:38px;border-radius:3px 3px 0 0;padding:0 16px!important;display:flex;align-items:center;margin:0;background:var(--now);color:var(--now-on,#fff6e0);font:700 17px/1 var(--title);white-space:nowrap;opacity:0;visibility:hidden}
+#scene #map-key.changed #tide-news {opacity:1;visibility:visible}
+@media (prefers-reduced-motion:no-preference) {
+  #tide-news {transition:opacity .45s,visibility .45s}
+  #tide-list button {transition:background .5s,color .5s}
+  #map-key.changed {animation:key-glow 2.1s ease-out 2}
+  @keyframes key-glow {25% {filter:drop-shadow(0 0 9px var(--now))}}
+}
+
+/* Where the event card takes the foot of the map, the key folds to one button. */
+@media (max-width:1100px),(max-height:560px) {
+  main:not(.touring,.florence,.home-view,[data-guide]):has(#tide-now:not([hidden])) #scene #map-key {display:block;inset:auto auto calc(var(--foot,20px) + 8px) 12px;max-width:none;width:auto;padding:0;z-index:6}
+  main:not(.passing,[data-guide]) #map-key:has(#tide-now:not([hidden])):not(.open) :is(#pin-key,#layer-key,#tide-pick,.key-link) {display:none!important}
+  #scene #map-key #tide-now {display:flex;align-items:center;gap:7px;min-height:32px;padding:0 12px!important;pointer-events:auto;font:700 15px/1 var(--title);color:#2c2018;cursor:pointer}
+  #scene #map-key #tide-now[hidden],main[data-guide] #scene #map-key #tide-now {display:none}
+  #tide-now::before {content:"";width:11px;height:11px;border-radius:50%;background:var(--now)}
+  #tide-now::after {content:"";width:6px;height:6px;margin:-3px 0 0 2px;border:solid #5a3a1c;border-width:0 1.5px 1.5px 0;rotate:45deg}
+  #scene #map-key.open {padding:9px 12px 11px;width:292px}
+  #scene #map-key.open #tide-now {display:none}
+  #scene #map-key #tide-news {bottom:0;height:100%;border-radius:0;font-size:15px;padding:0 12px!important;right:auto;min-width:100%}
+  #scene #map-key.open #tide-news {display:none}
+  .opening:has(#cartouche:not([hidden])) #scene #map-key {display:none!important}
+}
+/* While the years run by, a small screen keeps only the date, the scale and a way to stop. */
+@media (max-width:1100px),(max-height:560px) {
+  main.passing:not(.touring,.florence,.home-view,[data-guide]) #scene #map-key {width:292px;padding:8px 12px 9px}
+  main.passing #scene #map-key :is(#tide-now,#tide-list,#tide-story,.key-link,#pin-key,#tide-news) {display:none}
+  main.passing #tide-pick {grid-template-columns:1fr;margin-top:6px;padding-top:0!important;border:0}
+}
+@media (max-height:560px) {main:not(.touring,.florence,.home-view,[data-guide]):has(#tide-now:not([hidden])) #scene #map-key {inset:9px auto auto 154px}}
+
+#scene #map-key {width:376px;max-width:calc(100% - 24px)}
+#map-key .age-key {padding-bottom:0!important}
+#layer-key .ages,#layer-key .ages>span {justify-content:flex-start}
+.ages {display:flex;gap:20px;margin-top:3px}
+.ages>span {display:flex;align-items:center;gap:8px}
+#layer-key .ages i {width:24px;height:15px;border-radius:2px;background:var(--fresh);box-shadow:inset 0 0 0 1px #2a1a0c40}
+#layer-key .ages>span+span i {background:var(--past)}
+#layer-key .ages small {position:static;translate:none;font-size:15px;color:#4f3820}
+#layer-key .ages small::before {display:none}
+.age-key.plague {--fresh:#3b3734;--past:#a9a08c}
+.age-key.war {--fresh:#c9382a;--past:#d3a58c}
+#routes .voyage .route-ink {stroke:#0b6350}
+[data-tone=grief] #beat-note {--pigment:#dcc7b2}
+#sides .other::before {background:#7d6b55}
+#sides {cursor:help}
+#time #show-event {width:max-content;max-width:none;overflow:visible;border:0;box-shadow:none;background:none;font-size:14px}
+
+#scene #map-key .key-link {display:flex;align-items:center;gap:5px;min-height:24px;margin-top:4px;padding:0 6px!important;pointer-events:auto;font:italic 400 15px/1 var(--title);color:var(--now);cursor:pointer}
+#scene #map-key .key-link:hover {text-decoration:underline;text-underline-offset:3px}
+#map-key .key-link svg {width:12px;height:12px}
+#scene #map-key .key-link[hidden],main[data-guide] #scene #map-key .key-link,.opening:has(#cartouche:not([hidden])) .key-link {display:none}
+#layer-key[hidden]~#tide-pick {margin-top:0;padding-top:0!important;border:0}
+#layer-key .age-key>.ages {display:flex;padding:0;margin-left:0;width:auto}
+#layer-key .ages>span {padding:0}
+#layer-key .ages::before,#layer-key .ages>span::before {display:none}
+/* With its card closed, an event leaves only its name marked. A glow would read as part of the map's measure. */
+main:not(.focused) .beat-ring {display:none}
+/* On the dark map even the featured name is lettered in light. */
+main[data-tide=culture] #map :is(.network-place.featured,.marker.featured-city b) {color:color-mix(in srgb,var(--event-color) 14%,#fff0cf)!important}
+/* The event's own place is lettered alike wherever it is, and above the glow of its seal. */
+.focused #context-places button:has(.featured) {z-index:4}
+.focused #context-places .network-place.featured {font-size:16px;font-weight:700}
+
+/* The guide draws routes to be told apart, not by how busy they were, so the scale steps aside. */
+main[data-guide=trade] #scene #map-key {display:none}
+/* The way out of the notes stays in reach however far down they are read. */
+#close-notes {position:sticky;float:right;top:0;right:0;margin:-6px -10px 0 0;background:var(--paper);box-shadow:0 0 0 1px #8a683c66}
+@media (max-width:1100px) and (min-height:561px) {main.passing #scene #map-key {bottom:14px!important}}
+/* On a phone the book alone brings the card back, so the row keeps its width. */
+@media (max-width:560px) {
+  #time #show-event {width:32px;padding:0;font-size:0;justify-content:center}
+  #time #show-event svg {width:19px;height:19px}
+}
+#tide-list button:focus-visible {position:relative;z-index:1}
+@media (max-width:560px) {#close-notes {width:32px;height:32px;margin:-14px -20px 0 6px}}
+#time {overflow-x:clip}
+main[data-tide=""] #tide-now::before {display:none}
+main[data-tide=""] #scene #map-key #tide-news {display:none}
+
+/* Recenter says what it does, and turns to gold once the reader has moved the map. */
+#scene #zoom #reset {width:auto!important;flex:none;padding:0 9px 0 7px;display:flex;align-items:center;gap:5px;font:400 15.5px/1 var(--title);white-space:nowrap}
+#scene #zoom #reset svg {width:16px;height:16px}
+#scene #zoom #reset.adrift {background:linear-gradient(#f0cf83,#cf9c40);color:#2a1a0c;font-weight:700;border-radius:2px;box-shadow:0 0 0 1px #7a5420,0 1px 4px #2c1b0f80}
+#scene #zoom #reset.adrift:hover {background:linear-gradient(#f7dc9b,#dcaa4d)}
+/* Where there is little room it is an icon until it is needed. */
+@media (max-width:865px),(max-height:560px) {
+  #scene #zoom #reset {font-size:14px;padding:0 7px;gap:4px}
+  #scene #zoom #reset:not(.adrift) span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+#scene {user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:no-preference) {
+  #scene #zoom #reset {transition:background-color .3s,color .3s}
+  #scene #zoom #reset.adrift {animation:come-back 1.1s ease-out 2}
+  @keyframes come-back {45% {box-shadow:0 0 0 1px #7a5420,0 0 0 6px #e0b75e66}}
+}
+
+/* Six dots at the head of the card: it can be picked up. */
+#beat-grip {display:none}
+@container landscape (min-width:860px) and (min-height:308px) {
+  #beat-grip {
+    display:block;position:absolute;left:50%;top:3px;width:64px;height:20px;translate:-50%;cursor:grab;touch-action:none;
+    background:radial-gradient(circle,var(--soft) 1.5px,transparent 1.9px) center/8px 7px repeat-x,radial-gradient(circle,var(--soft) 1.5px,transparent 1.9px) center/8px 7px;
+    background-size:9px 7px;-webkit-mask:linear-gradient(#000 0 0) center/28px 14px no-repeat;mask:linear-gradient(#000 0 0) center/28px 14px no-repeat;opacity:.75
+  }
+  #beat-note:hover #beat-grip {opacity:1}
+  #beat-note,#beat-card {touch-action:none}
+  #beat-note.held,#beat-note.held * {cursor:grabbing!important;user-select:none}
+  #beat-note.held {filter:drop-shadow(0 14px 18px #2c1b0f80)}
+}
+#scene #card-home {right:30px}
+#card-home[hidden] {display:none}
+#card-home svg {width:14px;height:14px}
+/* Beyond the drawn map's eastern edge, dusk falls on the sand as well. */
+main[data-tide=culture] #tide-wash {box-shadow:4000px 0 rgb(26 20 38/.62)}
+/* A short phone keeps the headline and gives the rest of the room to the map. */
+@container landscape (max-width:547px) and (max-height:440px) and (min-height:331px) {
+  #scene #beat-note {height:146px}
+  #beat-card :is(.caption-text,.in-power) {display:none}
+  #beat-card .headline,#beat-card .major .headline {font-size:19px}
+}
+/* In a short, wide window the card still stands beside Italy. It gives up its last line, then some of its picture. */
+@container landscape (min-width:860px) and (min-height:308px) and (max-height:429px) {
+  #beat-note {height:calc(100% - 36px);--note-w:clamp(330px,34cqw,430px)}
+  #beat-card {padding:16px 24px 16px;gap:7px}
+  #beat-card .in-power {display:none}
+  #beat-card .caption-text {display:block}
+  .headline,.major .headline {font-size:23px}
+}
+/* A short frame keeps David's face. */
+.plate[data-image="56"] img {object-position:50% 9%}

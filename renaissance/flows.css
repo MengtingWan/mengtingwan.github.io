@@ -1,0 +1,219 @@
+#flow-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flow-lines path {fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#flow-lines .flow-stroke {stroke:var(--flow);stroke-width:1.25}
+#flow-lines .flow-halo {stroke:#fff9e1;stroke-width:3.5}
+#flow-lines .background-link {opacity:.36}
+#flow-lines .forthcoming .flow-stroke {stroke-dasharray:4 5}
+#flow-lines .neighbor-link .flow-stroke {stroke-width:2}
+#flow-lines .selected-link .flow-stroke,#flow-lines .lit .flow-stroke,#flow-lines g:hover>.flow-stroke {stroke-width:3.1}
+#flow-lines .selected-link .flow-halo,#flow-lines .lit .flow-halo {stroke-width:6}
+#flow-lines .lit,#flow-lines g:hover {opacity:1}
+#flow-lines .direction {fill:var(--flow);stroke:#fff9e6;stroke-width:.8;transform:scale(var(--inverse))}
+#flow-lines .traveler {r:calc(2.5px * var(--inverse));fill:#fff4bf;stroke:var(--flow);stroke-width:1.3;vector-effect:non-scaling-stroke}
+#flow-lines .selected-link .traveler {r:calc(4px * var(--inverse));stroke-width:2}
+#flow-lines .selected-link .traveler:not(:last-of-type) {r:calc(2.8px * var(--inverse));stroke-width:0}
+#flow-lines .selected-link .flow-stroke {filter:drop-shadow(0 1px 2px #6e391835)}
+#flow-lines .flow-hit {stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
+.network-place,.population-place,.flow-node b {
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  font:500 12px/1.2 var(--display);color:var(--ink);
+  text-shadow:0 0 2px #fff7df,0 0 4px #fff7df,1px 1px 1px #fff7df,-1px -1px 1px #fff7df
+}
+#context-places .connection-point:not(.network-peer) .network-place.secondary {display:none}
+#context-places .connection-point.network-peer {background:var(--copper)}
+#markers .marker.network-peer:not(.selected,:hover,:focus-visible) b,
+.network-peer .network-place,.network-place.featured {color:var(--copper);text-decoration:underline;text-underline-offset:3px}
+.flow-caption {
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;
+  padding:5px 9px;color:var(--flow);background:#fffcf3f5;border-radius:1px;
+  box-shadow:0 1px 6px #32251a26;font-size:12px;font-weight:600
+}
+.flow-caption time {margin-right:7px;font-weight:450}
+.flow-caption::after {content:"";position:absolute;left:100%;top:50%;width:20px;border-top:1px solid currentColor}
+.flow-caption.east::after {left:auto;right:100%}
+.flow-map #markers {pointer-events:none}
+.flow-map #city-light,.flow-map #compass,.flow-map #connection,.flow-map .map-tools {display:none}
+.flow-node {
+  position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto;
+  width:20px;height:20px;z-index:1
+}
+.flow-node i {display:block;pointer-events:none;flex:none;width:var(--size);height:var(--size);border:1.5px solid #fffae9;background:var(--muted);border-radius:50%;box-shadow:0 0 0 .6px #49362888}
+.flow-node:not(.adjacent) i {opacity:.7}
+.flow-node b:not([hidden]) {pointer-events:auto}
+.flow-node.adjacent i {background:var(--copper);border-color:var(--paper)}
+.flow-node:is(:hover,:focus-visible,.selected,.focus-node) {z-index:3}
+.flow-node:is(:hover,:focus-visible,.selected,.focus-node) i {
+  background:var(--flow,var(--copper));box-shadow:0 0 0 2px var(--flow,var(--copper)),0 0 0 7px #fff1be80
+}
+.flow-node.focus-node i {box-shadow:0 0 0 2px var(--flow,var(--night)),0 0 0 9px #fff1be90}
+.flow-node b {font-size:13px;font-weight:600}
+.flow-node:is(.adjacent,.network-peer) b {color:var(--copper)}
+.flow-node:is(:hover,:focus-visible) b,.flow-node:is(.selected,.focus-node) b:not([hidden]) {
+  display:block!important;color:var(--paper);background:var(--flow,var(--copper));text-shadow:none;border-radius:1px;
+  box-shadow:0 0 0 1px var(--paper),0 1px 4px #342c2144;padding:4px 8px
+}
+.flow-node.selected:not(:hover,:focus-visible) b:not([hidden]) {
+  color:var(--flow,var(--copper));background:var(--paper);box-shadow:0 0 0 1px currentColor,0 1px 4px #342c2144
+}
+#flow-filters {display:flex;gap:12px;align-items:center}
+#flow-filters button,#flow-motion {min-height:32px;font-size:12px;color:var(--muted);white-space:nowrap}
+#flow-filters button {border-radius:1px;padding:0 7px}
+.flow-pair::before,.flow-related button::before {
+  content:"";height:8px;width:8px;flex:none;background:var(--flow);border-radius:50%
+}
+#flow-filters button[aria-pressed=true] {background:#eee2c9;color:var(--ink);font-weight:600}
+#flow-filters button:hover,#flow-motion:hover {color:var(--copper)}
+#flow-motion svg:not([viewBox]) {height:15px;width:15px}
+.flow-map article {padding:19px 22px}
+#flow-place {min-width:0;max-width:60%;padding-left:0;font-weight:600;font-size:16px}
+.flow-map h3 {font-size:23px;letter-spacing:-.55px}
+.flow-map article p {margin:11px 0;font-size:14px}
+.flow-map .triptych {display:block;float:none;margin:0;width:100%;background:#241e17}
+.flow-map .triptych img {display:block;height:auto;aspect-ratio:2.41;object-fit:cover}
+.flow-map .triptych span {padding:5px;border-radius:50%}
+.flow-pair {display:flex;gap:7px;align-items:center;color:var(--flow);font-size:13px;font-weight:600;margin-bottom:10px}
+.flow-pair time {margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow-actions {display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.flow-actions button {padding:6px 8px;border:1px solid var(--rule);border-radius:1px;font-size:12px;color:var(--copper)}
+.flow-actions button:hover {background:#f1e5ce}
+.flow-actions svg:not([viewBox]) {width:15px;height:15px}
+.flow-map .paired {margin:15px 0 0;padding:10px 12px;border:0;border-left:2px solid #af895a;background:#f3ead5;color:var(--ink)}
+.flow-map .paired:hover {background:#ebddc0;color:var(--copper)}
+.flow-related h4 {font-size:13px;margin:19px 0 7px;font-weight:600}
+.flow-related button {
+  display:grid;grid-template-columns:8px 36px minmax(0,1fr) 14px;gap:8px;text-align:left;
+  border-top:1px solid var(--rule);padding:10px 0;width:100%;font-size:13px;font-weight:550
+}
+.flow-related time,.flow-related small,.flow-note {font-size:12px;color:var(--muted);font-weight:400}
+.flow-related small {display:block;margin-top:3px}
+.flow-related svg:not([viewBox]) {width:14px}
+.flow-note {display:block;margin-top:20px;line-height:1.5}
+main:not(.touring,.home-view,.florence) {--dock:154px}
+.flow-map #date {grid-template-columns:auto;gap:1px}
+.flow-map #time {padding-block:10px}
+.flow-map output {font-size:30px}
+.flow-map .playback {margin-top:3px}
+.flow-map #track {margin-left:12px}
+.flow-map .chart-head {margin-bottom:0}
+@media (min-width:866px) {
+  main:not(.touring,.home-view) #date {gap:3px}
+  main:not(.touring,.home-view) output {font-size:30px}
+  main:not(.touring,.home-view) .playback {margin-top:2px}
+}
+@media (max-width:1120px) {
+  #flow-filters {gap:3px}
+  #flow-filters button {padding-inline:5px}
+  #topics nav button {font-size:12px;padding-inline:7px}
+}
+@media (max-width:970px) {
+  #flow-motion span {display:none}
+  header {gap:12px}
+}
+@media (max-width:865px) {
+  #date #period {display:none}
+  .touring #date #period {display:block}
+  header {height:54px;gap:9px}
+  header h1 {font-size:16px}
+  header h1 svg:not([viewBox]) {width:26px}
+  #topics {display:flex;justify-content:center;padding:3px}
+  #extent {top:6px;left:6px;padding:2px}
+  #extent button {font-size:11px;padding:5px 9px}
+  main.flow-map:has(aside:not([hidden])) {
+    grid-template-rows:var(--tools) minmax(0,1fr) min(30dvh,260px) var(--dock);
+    grid-template-areas:"tools" "scene" "reading" "timeline"
+  }
+  main.flow-map aside {
+    position:relative;grid-area:reading;inset:auto;height:auto;grid-template-rows:36px minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1fr)
+  }
+  .flow-map .folio-head {height:36px}
+  .flow-map footer {display:none}
+  .flow-map #zoom {top:6px;right:6px;bottom:auto;display:flex}
+  .flow-map #zoom button {width:30px;height:30px}
+  .flow-map #zoom button+button {border-top:0;border-left:1px solid var(--rule)}
+  main.flow-map:not(.touring,.florence,.home-view):has(aside:not([hidden])) #map-key,
+  .flow-map #map-key {top:auto;bottom:6px;left:6px;max-width:none;font-size:10px}
+  .flow-caption {font-size:11px;padding:4px 6px}
+  main.flow-map #time {grid-template-rows:32px minmax(0,1fr);gap:4px}
+  main.flow-map #legend {display:none}
+  main.flow-map #date {display:flex;gap:12px}
+  .flow-map .triptych {width:32%;float:right;margin:13px 15px 6px 12px}
+  .flow-map .triptych img {height:auto;object-position:center}
+  .flow-map .triptych span {right:3px;bottom:3px}
+  .flow-map h3 {font-size:19px}
+  .flow-map article {padding:10px 15px}
+  .flow-map article p {margin:7px 0;font-size:13px;line-height:1.42}
+  .flow-pair {font-size:12px;margin-bottom:5px;flex-wrap:wrap}
+  .flow-pair time {margin-left:0}
+  .network-place,.population-place,.flow-node b {font-size:11px}
+  .heat-map .marker.key-city b {font-size:11px;padding:2px 4px}
+  .heat-map #zoom {top:6px;right:6px;bottom:auto;display:flex}
+  .heat-map #zoom button {width:30px;height:30px}
+  .heat-map #zoom button+button {border-top:0;border-left:1px solid var(--rule)}
+  main.heat-map:not(.touring,.florence,.home-view):has(aside:not([hidden])) #map-key,.heat-map #map-key {
+    top:auto;left:6px;bottom:6px;max-width:calc(100% - 12px)
+  }
+  main.heat-map:not(.touring,.home-view):has(aside:not([hidden])),
+  main.population-map:has(aside:not([hidden])) {
+    grid-template-rows:var(--tools) minmax(0,1fr) min(30dvh,260px) var(--dock);
+    grid-template-areas:"tools" "scene" "reading" "timeline";
+  }
+  main.heat-map:not(.touring,.home-view) aside,main.population-map aside {
+    position:relative;grid-area:reading;inset:auto;height:auto;box-shadow:none;
+    grid-template-rows:36px minmax(0,1fr) auto
+  }
+  :is(.heat-map,.population-map) .folio-head {height:36px}
+  :is(.heat-map,.population-map) aside footer {display:none}
+  main:not(.touring,.home-view,.florence) {--dock:148px}
+  main:not(.touring,.home-view,.florence) #time {padding-block:6px;gap:4px}
+  main:not(.touring,.home-view,.florence) #track {margin-bottom:17px}
+}
+@media (max-width:680px) {
+  header {display:grid;grid-template-columns:1fr auto auto;grid-template-rows:43px 36px;height:79px;gap:0 10px;padding:0 10px}
+  header h1 {font-size:15px;display:flex;gap:5px}
+  header h1 span {display:none}
+  #about {padding:0}
+  .flow-map #flow-filters {display:none}
+  .flow-map .map-tools {display:flex;margin:0;order:-1}
+  .flow-map #connection {display:block;max-width:180px}
+  #flow-motion span {display:inline}
+  #flow-motion {padding:0 7px}
+}
+@media (max-height:710px) and (max-width:519px) {
+  main:not(.touring,.home-view,.florence) {--dock:112px;--tools:36px}
+  main.flow-map #time {padding-block:5px;gap:0}
+  main.flow-map .chart-head {height:22px}
+  main.flow-map :is(#metric,#period) {display:none}
+  main.heat-map:not(.touring,.home-view) #time,main.population-map #time {grid-template-rows:32px 1fr;padding-block:4px;gap:2px}
+  :is(.heat-map,.population-map) #legend {display:none}
+}
+@media (min-width:520px) and (max-height:560px) {
+  header {display:flex;height:42px;gap:5px}
+  header h1 {font-size:14px}
+  header h1 span {display:none}
+  #topics {padding:0}
+  main:not(.touring,.home-view,.florence) {--dock:64px;--tools:34px}
+  main:not(.touring,.home-view) #time {
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr;
+    gap:12px;padding:4px 16px;align-items:stretch
+  }
+  main:not(.touring,.home-view) #date {display:flex;align-items:center;gap:8px}
+  main:not(.touring,.home-view) :is(#period,#legend,#metric,#readout) {display:none}
+  main:not(.touring,.home-view) #plot {grid-area:1/2;flex-direction:row-reverse;align-items:stretch;min-height:0}
+  main:not(.touring,.home-view) #track {margin-bottom:18px}
+  main:not(.touring,.home-view) .chart-head {margin:0 0 0 20px;align-self:center}
+  main:not(.touring,.home-view) output {font-size:21px}
+  .flow-map #map-key {font-size:9px}
+}
+@media (max-height:370px) and (min-width:520px) {
+  .flow-map #map-key {display:none}
+  main.flow-map #time {gap:6px;padding-inline:9px}
+}
+@media (min-width:520px) and (max-width:865px) and (max-height:560px) {
+  main.flow-map:has(aside:not([hidden])),
+  main.heat-map:not(.touring,.home-view):has(aside:not([hidden])),main.population-map:has(aside:not([hidden])) {
+    grid-template-columns:min(45%,330px) minmax(0,1fr);
+    grid-template-rows:var(--tools) minmax(0,1fr) var(--dock);
+    grid-template-areas:"tools tools" "reading scene" "timeline timeline"
+  }
+}

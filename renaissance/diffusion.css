@@ -1,0 +1,38 @@
+#follow-printing {
+  position:absolute;top:var(--pad);left:50%;transform:translateX(-50%);padding:5px 11px;
+  min-height:35px;border-radius:1px;gap:8px;white-space:nowrap;text-align:left;
+  font:600 13px/1.28 var(--display);color:#4d3927;background:#fff9eaf5;
+  border:1px solid #75624480;box-shadow:var(--shadow);font-variant-numeric:tabular-nums
+}
+#follow-printing b {
+  padding:1px 3px 2px;background:#4d3927;color:#fff7df;font:600 16px/1 var(--display)
+}
+#follow-printing small {display:block;color:var(--muted);font-size:11px;font-weight:450}
+#follow-printing:hover {background:#fffdf6;border-color:#4d3927}
+#follow-printing[aria-pressed=true] b {color:#ffda88}
+#follow-printing svg {margin-left:3px;width:15px;height:15px}
+
+/* The map scales the coordinates; keep each engraved pilcrow at type size. */
+#overview-evidence .imprint {
+  transform:scale(calc(.76 * var(--inverse)));color:#473525
+}
+.imprint .type-block path:first-child {fill:currentColor;stroke:#fff5d8;stroke-width:1.2}
+.imprint .type-block path+path {fill:#fff5d8}
+#overview-evidence .imprint.fresh {
+  transform:scale(var(--inverse));color:#623e1d
+}
+.imprint.fresh .type-block path:first-child {fill:#ffda88;stroke:currentColor}
+.imprint.fresh .type-block path+path {fill:currentColor}
+.impression {fill:none;stroke:#785023;opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .imprint.fresh .type-block {animation:set-type .55s ease-out}
+  .impression {animation:ink-ring .85s ease-out}
+  @keyframes set-type {from {opacity:0;transform:translateY(-5px) scale(1.45)} 55% {transform:scale(.9)}}
+  @keyframes ink-ring {20% {opacity:.8;transform:scale(.85)} to {opacity:0;transform:scale(1.75)}}
+}
+@media (max-width:865px) {
+  #follow-printing {top:8px;font-size:12px;min-height:31px;padding:4px 8px}
+}
+@media (max-width:640px) {
+  #follow-printing {top:auto;bottom:calc(var(--key-height,0px) + 15px);left:8px;transform:none}
+}

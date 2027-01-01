@@ -1,0 +1,86 @@
+// Places refer to a commission, original setting, or documented work in the city.
+const works = [
+  [1305,'c. 1305','Padua','Giotto','Lamentation','Follow the bare ridge from the tree down to the faces of Mary and Christ. Even the landscape draws the eye into a private act of grief, one scene in a whole chapel of stories.',1,'Lamentation_(The_Mourning_of_Christ)'],
+  [1305,'c. 1300–1305','Florence','Giotto','Ognissanti Madonna','Look at the throne from below. Its steps, recesses and projecting canopy give the figures a place to sit, kneel and stand in a field of gold.',3,'Ognissanti_Madonna'],
+  [1311,'1308–1311','Siena','Duccio di Buoninsegna','Maestà','Siena commissioned a double-sided altarpiece for its cathedral. A company of saints faced the nave; on the reverse, dozens of smaller episodes rewarded a very different kind of looking.',2,'Maestà_(Duccio)'],
+  [1339,'1338–1339','Siena','Ambrogio Lorenzetti','Good and Bad Government','The nine men who governed Siena met surrounded by paintings of what their decisions could bring about. Workshops, building sites and fields made the argument as forcefully as the allegorical figures.',5,'The_Allegory_of_Good_and_Bad_Government'],
+  [1425,'1420s','Florence','Masaccio','The Tribute Money','Peter appears three times in a single landscape. In the middle the tax collector demands payment, at left the coin turns up in a fish, and at right Peter pays the debt.',8,'The_Tribute_Money_(Masaccio)'],
+  [1436,'1420–1436','Florence','Filippo Brunelleschi','The cathedral dome','The space was too wide to vault over a conventional timber support. Instead, two shells and a system of ribs rose above the crossing, built with materials lifted by specially designed hoists.',50,'Florence_Cathedral#Dome','building'],
+  [1440,'c. 1438–1440','Florence','Paolo Uccello','The Battle of San Romano','Broken lances mark out a grid under the horses. The painting celebrates a Florentine military victory in 1432, and turns the debris of battle into a lesson in perspective.',26,'The_Battle_of_San_Romano'],
+  [1452,'1425–1452','Florence','Lorenzo Ghiberti','The Gates of Paradise','On the baptistery doors, scenes of different depths share the same bronze panel. The nearest figures almost break free; the distant buildings are barely raised.',51,'Florence_Baptistery#East_doors','building'],
+  [1466,'c. 1450s–1460s','Arezzo','Piero della Francesca','The Legend of the True Cross','In the church of San Francesco, the story jumps across centuries. One of its most memorable panels is set at night: an angel lights the tent where Constantine lies asleep.',52,'The_Legend_of_the_True_Cross'],
+  [1474,'1465–1474','Mantua','Andrea Mantegna','Camera degli Sposi','Guests of the Gonzaga court could look up and find themselves being watched. The painted ceiling opens onto a fictitious sky, with onlookers leaning over a parapet.',53,'Camera_degli_Sposi'],
+  [1475,'c. 1475','Florence','Sandro Botticelli','Adoration of the Magi','A broker commissioned this crowded scene for his chapel in Santa Maria Novella. Several of the figures are probably portraits of the Medici family.',9,'Adoration_of_the_Magi_(Botticelli)'],
+  [1474,'1474','Palazzolo Acreide','Antonello da Messina','A Sicilian Annunciation','Antonello agreed to paint this Annunciation for Palazzolo Acreide, a hill town in southeast Sicily. He worked in oil, with a care for light and small objects that he shared with Netherlandish painters. The next year he was in Venice, at work on an altarpiece for the church of San Cassiano.',54,'Annunciation_(Antonello_da_Messina)','painting',37.067,14.9],
+  [1483,'arrived 1483','Florence','Hugo van der Goes','The Portinari Altarpiece','A Florentine banker in Bruges ordered these panels from the Ghent painter Hugo van der Goes. They travelled by sea and river to Florence, where the shepherds’ weathered faces brought a northern approach to painting into a hospital church.','portinari','Portinari_Altarpiece'],
+  [1485,'c. 1485','Florence','Sandro Botticelli','Birth of Venus','Winds blow the goddess ashore on a scallop shell, where a woman waits with a flowered cloak to cover her. Botticelli probably painted the scene for a member of the Medici family.',66,'The_Birth_of_Venus'],
+  [1496,'1496','Venice','Gentile Bellini','Procession in St Mark’s Square','Bellini painted Venice on a canvas nearly seven and a half metres wide, but the story turns on one man, half hidden by the crowd. He has just heard that his son was badly hurt in a fall.',4,"Procession_in_St._Mark's_Square"],
+  [1498,'c. 1495–1498','Milan','Leonardo da Vinci','The Last Supper','The friars at Santa Maria delle Grazie ate facing another table. Leonardo extended their dining room in paint, catching the moment the disciples hear that one of them will betray Christ.',6,'The_Last_Supper_(Leonardo)'],
+  [1499,'1498–1499','Rome','Michelangelo','Pietà','A French cardinal ordered this group for his tomb in old St Peter’s. Michelangelo, still in his early twenties, cut both figures from one block of Carrara marble. He carved his name on the band across Mary’s chest and signed no other work.',71,'Pietà_(Michelangelo)','building'],
+  [1502,'c. 1502','Rome','Donato Bramante','The Tempietto','A ring of columns around a tiny circular chapel turned a monastery courtyard into a study of ancient Roman proportions. The building marks the traditional site of Peter’s crucifixion.',55,'San_Pietro_in_Montorio#The_Tempietto','building'],
+  [1503,'c. 1503–1519','Florence','Leonardo da Vinci','Mona Lisa','Leonardo began this portrait in Florence around 1503 and was still working on it in his last years in France. The sitter is held to be Lisa Gherardini, wife of the silk merchant Francesco del Giocondo. An official in Florence mentioned the unfinished picture in a note of October 1503.',65,'Mona_Lisa'],
+  [1504,'1501–1504','Florence','Michelangelo','David','The statue was meant to stand high on the cathedral. A committee placed it instead by the entrance to the seat of government, where a biblical shepherd took on a new public role.',56,'David_(Michelangelo)','building'],
+  [1505,'1505','Venice','Giovanni Bellini','San Zaccaria Altarpiece','The arch of the painted chapel seems to continue the real stone frame. Light falls from the side, binding four saints and a musician into a shared, quiet space.',12,'San_Zaccaria_Altarpiece'],
+  [1511,'1509–1511','Rome','Raphael','The School of Athens','Plato points up; Aristotle extends a hand towards the ground. On the wall of a papal room, Raphael brought thinkers separated by centuries together in one imagined building.',7,'The_School_of_Athens'],
+  [1512,'1508–1512','Rome','Michelangelo','The Sistine Chapel ceiling','Around nine scenes from Genesis, the painter built an imaginary architecture. He worked high above a chapel that remained in use by the papal court.',57,'Sistine_Chapel_ceiling'],
+  [1513,'c. 1512–1513','Piacenza','Raphael','Sistine Madonna','Green curtains open on Mary, who carries her child down through the clouds. Pope Julius II ordered the painting for the high altar of San Sisto, a monastery church in Piacenza. It left for Dresden in 1754.',67,'Sistine_Madonna'],
+  [1518,'1516–1518','Venice','Titian','Assumption of the Virgin','The high altar of the Frari church had to command attention from far down the nave. Red robes lead the eye from the apostles’ outstretched arms up to Mary.',10,'Assumption_of_the_Virgin_(Titian)'],
+  [1538,'1538','Venice','Titian','Venus of Urbino','A woman looks straight out from her bed while a maid searches a chest for her clothes. Guidobaldo della Rovere, son of the duke of Urbino, bought the canvas from Titian in 1538. A letter of that year calls it only “the naked woman”.',68,'Venus_of_Urbino'],
+  [1541,'1536–1541','Rome','Michelangelo','The Last Judgment','More than twenty years after the ceiling, Michelangelo painted the chapel’s altar wall. Christ raises an arm as the dead rise on one side and the damned fall on the other. The nudes caused complaints, and draperies were later painted over some of them.',69,'The_Last_Judgment_(Michelangelo)'],
+  [1555,'dated 1555','Cremona','Sofonisba Anguissola','The Chess Game','Anguissola painted three of her sisters around a chessboard, with a servant looking on. Her Latin inscription names her father and states that she painted all four from life.',58,'The_Game_of_Chess_(Sofonisba_Anguissola)'],
+  [1568,'c. 1568','Florence','Plautilla Nelli','A convent painter’s Last Supper','A Dominican nun painted a monumental dining scene for her own community. She set the table with the food and tableware of a world she knew.',59,'The_Last_Supper_(Plautilla_Nelli)'],
+  [1566,'begun c. 1566–1567','Vicenza','Andrea Palladio','Villa Rotonda','Each side of the villa has a temple front. Through its four porticoes, the different views of the countryside become part of the design.',60,'Villa_La_Rotonda','building'],
+  [1573,'1573','Venice','Paolo Veronese','The Feast in the House of Levi','When the Inquisition questioned the comic figures and armed men in his Last Supper, the painter gave the banquet a different biblical title.',15,'The_Feast_in_the_House_of_Levi'],
+  [1594,'1592–1594','Venice','Tintoretto','The Last Supper','A long diagonal table cuts across a smoky room. Servants carry dishes through the foreground as luminous angels gather in the shadows above them.',29,'Last_Supper_(Tintoretto)'],
+  [1596,'c. 1596–1597','Rome','Caravaggio','The Cardsharps','One player studies his hand; another reaches behind his own back for a hidden card. We know more than the victim and can do nothing to warn him.',35,'The_Cardsharps'],
+  [1604,'c. 1604','Rome','Annibale Carracci','Landscape with the Flight into Egypt','In a chapel painting commissioned for the Aldobrandini palace, a small family crosses an immense landscape. The hills and river take up more space than the sacred story.',49,'Landscape_with_the_Flight_into_Egypt_(Carracci)'],
+  [1607,'c. 1607','Naples','Caravaggio','The Seven Works of Mercy','Caravaggio fitted seven acts of mercy into one street. The men who commissioned the painting met on Fridays to decide who needed help. Their charity still exists, and its governors still meet on Fridays.',17,'The_Seven_Works_of_Mercy_(Caravaggio)'],
+  [1620,'c. 1620','Florence','Artemisia Gentileschi','Judith Beheading Holofernes','Judith’s maid holds the enemy general down while Judith cuts off his head. Gentileschi probably painted the canvas for Cosimo II de’ Medici, grand duke of Tuscany, who died in 1621. The painter needed Galileo’s help to get paid.',70,'Judith_Slaying_Holofernes_(Artemisia_Gentileschi,_Florence)'],
+  [1625,'1622–1625','Rome','Gian Lorenzo Bernini','Apollo and Daphne','Apollo catches Daphne just as she turns into a laurel tree. Her toes take root and her fingers sprout leaves. Bernini carved the marble for Cardinal Scipione Borghese, and it still stands in his Roman villa.',72,'Apollo_and_Daphne_(Bernini)','building'],
+  [1633,'1624–1633','Rome','Gian Lorenzo Bernini','The bronze canopy at St Peter’s','Four twisting columns frame the altar beneath the dome. The hanging edges imitate a fabric canopy carried in procession, but in bronze.',61,"St._Peter's_Baldachin",'building'],
+  [1652,'1647–1652','Rome','Gian Lorenzo Bernini','Cornaro Chapel','Members of the commissioning family appear in sculpted theatre boxes. Daylight from a concealed window falls on the central marble figures.',62,'Ecstasy_of_Saint_Teresa','building'],
+  [1631,'begun 1631','Venice','Baldassare Longhena','Santa Maria della Salute','During the plague of 1630, the senate vowed to build a church. Long after the epidemic had ended, its great dome marked the entrance to the Grand Canal.',63,'Santa_Maria_della_Salute','building'],
+  [1740,'c. 1738–1742','Venice','Canaletto','The Grand Canal at the Salute','The votive church built after the plague now overlooks a busy waterfront. Boats turn and cross beneath a skyline familiar to generations of travellers.',47,'The_Grand_Canal_and_the_Church_of_the_Salute'],
+  [1752,'begun 1752','Caserta','Luigi Vanvitelli','Royal Palace of Caserta','A new Bourbon court took shape inland from Naples. The plan combined four courtyards with a monumental staircase, and a new aqueduct supplied the gardens.',64,'Royal_Palace_of_Caserta','building',41.074,14.327]
+].map(([year,when,city,maker,title,text,image,page,field='painting',lat,lon])=>({
+  year,when,city,maker,title,text,image,field,lat,lon,source:'Wikipedia',url:`https://en.wikipedia.org/wiki/${page}`
+}));
+
+// Keyed by reproduction.
+const collections = {
+  portinari:['Uffizi Galleries','https://www.uffizi.it/en/online-exhibitions/portinari-triptych'],
+  35:['Kimbell Art Museum','https://kimbellart.org/collection/ap-198706'],
+  3:['Uffizi Galleries','https://www.uffizi.it/opere/madonna-col-bambino-in-trono-angeli-e-santi-maesta-di-ognissanti'],
+  4:['Smarthistory · The procession','https://smarthistory.org/gentile-bellini-procession-piazza-san-marco/'],
+  17:['Pio Monte · Caravaggio','https://piomontedellamisericordia.it/caravaggio/'],
+  6:['Encyclopaedia Britannica','https://www.britannica.com/topic/Last-Supper-fresco-by-Leonardo-da-Vinci'],
+  7:['Vatican Museums','https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/stanze-di-raffaello/stanza-della-segnatura/scuola-di-atene.html'],
+  26:['National Gallery, London','https://www.nationalgallery.org.uk/paintings/paolo-uccello-the-battle-of-san-romano'],
+  2:['Opera Duomo Siena · Museum','https://operaduomo.siena.it/it/sedi/museo/'],
+  10:['Encyclopaedia Britannica','https://www.britannica.com/topic/Assumption-of-the-Virgin-by-Titian'],
+  15:['Gallerie dell’Accademia, Venice','https://www.gallerieaccademia.it/convito-casa-di-levi'],
+  47:['Emil Bührle Collection','https://buehrle.ch/kunstwerke/santa-maria-della-salute/'],
+  51:['Treccani · Lorenzo Ghiberti','https://www.treccani.it/enciclopedia/lorenzo-ghiberti_(Dizionario-Biografico)/'],
+  53:['Treccani · Andrea Mantegna','https://www.treccani.it/enciclopedia/andrea-mantegna_(Dizionario-Biografico)/'],
+  54:['Treccani · Antonello da Messina','https://www.treccani.it/enciclopedia/antonello-da-messina_(Enciclopedia-Italiana)/'],
+  56:['Galleria dell’Accademia di Firenze','https://www.galleriaaccademiafirenze.it/en/artworks/david-michelangelo/'],
+  57:['Vatican Museums','https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/cappella-sistina/volta.html'],
+  58:['Treccani · Sofonisba Anguissola','https://www.treccani.it/enciclopedia/sofonisba-anguissola_(Dizionario-Biografico)/'],
+  59:['Smarthistory · Plautilla Nelli','https://smarthistory.org/plautilla-nelli-last-supper/'],
+  60:['Treccani · Andrea Palladio','https://www.treccani.it/enciclopedia/andrea-palladio_(Dizionario-Biografico)/'],
+  61:['Treccani · Gian Lorenzo Bernini','https://www.treccani.it/enciclopedia/gian-lorenzo-bernini_(Dizionario-Biografico)/'],
+  64:['Treccani · Luigi Vanvitelli','https://www.treccani.it/enciclopedia/luigi-vanvitelli_(Dizionario-Biografico)/'],
+  65:['Musée du Louvre','https://collections.louvre.fr/en/ark:/53355/cl010062370'],
+  66:['Uffizi Galleries','https://www.uffizi.it/en/artworks/birth-of-venus'],
+  67:['Staatliche Kunstsammlungen Dresden','https://skd-online-collection.skd.museum/Details/Index/372144'],
+  68:['Uffizi Galleries','https://www.uffizi.it/en/artworks/venus-urbino-titian'],
+  69:['Vatican Museums','https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/cappella-sistina/giudizio-universale.html'],
+  70:['Uffizi Galleries','https://www.uffizi.it/en/artworks/judith-beheading-holofernes'],
+  71:['St Peter’s Basilica','https://www.basilicasanpietro.va/it/san-pietro/la-pieta-di-san-pietro'],
+  72:['Galleria Borghese','https://www.collezionegalleriaborghese.it/en/opere/apollo-and-daphne']
+};
+for (const work of works) {
+  const collection=collections[work.image];
+  if (collection) [work.source,work.url]=collection;
+}
+cite(works);

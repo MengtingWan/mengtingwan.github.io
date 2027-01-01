@@ -1,0 +1,168 @@
+/* The map and the card hold still: one size, one place, each line always in the same spot.
+   Only the seal travels; its drip marks the exact place. */
+#scene {container:landscape / size}
+#beat-note {
+  --card:#f8f0dc;--text:#2c2219;--soft:#59482f;--line:#8a683c;--pigment:var(--event-color);
+  position:absolute;z-index:4;inset:auto 0 20px;margin-inline:auto;
+  width:min(820px,calc(100% - 44px));height:210px;container-type:inline-size
+}
+/* War and grief are printed on dark paper. */
+[data-tone=war] #beat-note,[data-tone=grief] #beat-note {--card:#241a17;--text:#f6e9d0;--soft:#cdb99a;--line:#a98a5c;--pigment:color-mix(in srgb,var(--event-color) 45%,#f2c9a4)}
+#beat-note[inert] {visibility:hidden;opacity:0}
+/* An engraver's frame: a heavy rule, a gap, then a fine one. */
+#beat-card {
+  position:relative;width:100%;height:100%;display:grid;grid-template:minmax(0,1fr) / 31% minmax(0,1fr);gap:24px;
+  padding:14px 28px 14px 14px;align-items:stretch;text-align:left;color:var(--text);background-color:var(--card);
+  border:1px solid var(--line);outline:1px solid color-mix(in srgb,var(--line) 55%,transparent);outline-offset:-6px;
+  box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line),0 3px 6px #2c1b0f59,0 16px 34px #2c1b0f4d
+}
+.plate {
+  display:block;position:relative;min-height:0;overflow:hidden;background:#e6d7b6;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 80%,transparent)
+}
+.plate img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.picture {display:grid;grid-template-rows:minmax(0,1fr) 17px;gap:3px;min-width:0;min-height:0}
+/* Every picture carries a label, as it would on a museum wall. */
+.plate-label {font:italic 400 13px/17px var(--title);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate.framed {
+  border:5px solid;border-color:#c9a35c #a57d3a #8a6428 #b48b46;
+  box-shadow:inset 0 0 0 1px #3f2a10,0 0 0 1px #4d3413,1px 2px 6px #2c1b0f73
+}
+#beat-card .caption {
+  display:grid;grid-template:26px / auto 1fr auto;gap:0 14px;align-items:center;align-content:start;padding-top:4px;min-width:0;overflow-wrap:anywhere
+}
+.what {
+  display:flex;align-items:center;gap:7px;font:700 13px/1 var(--display);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--pigment);white-space:nowrap
+}
+.what svg {width:19px;height:19px;stroke-width:1.7}
+#beat-card .caption::before {content:"";order:1;height:3px;border-block:1px solid color-mix(in srgb,var(--line) 48%,transparent)}
+.when {order:2;font:400 italic 17px/1 var(--title);color:var(--soft);text-align:right}
+.when time {font:700 25px/1 var(--title);color:var(--text);font-variant-numeric:lining-nums;margin-right:5px}
+.headline {
+  order:3;grid-column:1/-1;margin-top:7px;font:700 27px/1.08 var(--title);text-wrap:balance
+}
+.major .headline {font-size:29px}
+#beat-card .caption-text {order:4;grid-column:1/-1;margin-top:6px;font:400 14px/1.4 var(--display);color:var(--soft);text-wrap:pretty}
+.in-power {order:5;grid-column:1/-1;margin-top:5px;font:italic 400 15px/1.2 var(--title);color:var(--soft)}
+.in-power small {font-size:inherit;margin-right:5px}
+.in-power small::after {content:":"}
+#beat-card:is(:hover,:focus-visible) .headline {color:var(--pigment)}
+#beat-card:focus-visible {outline:2px solid var(--copper);outline-offset:6px}
+
+
+/* The seal stands over the city it names. */
+#beat-seal {position:absolute;z-index:4;width:0;height:0;pointer-events:none;display:none}
+.focused #beat-seal {display:block}
+/* Wax, pressed over the city. Its drip ends at the exact place. */
+.seal {
+  position:absolute;left:-27px;bottom:13px;width:54px;height:54px;
+  display:grid;place-items:center;transform-origin:50% 120%;
+  color:color-mix(in srgb,var(--event-color) 38%,#fff3dc);filter:drop-shadow(0 3px 3px #2c1b0f8c)
+}
+.seal>* {grid-area:1/1}
+.seal .wax {width:100%;height:100%;overflow:visible}
+.wax .pool {fill:color-mix(in srgb,var(--event-color) 92%,#2c1208)}
+.wax .die {fill:color-mix(in srgb,var(--event-color) 84%,#1c0b05);stroke:color-mix(in srgb,var(--event-color) 70%,#fff);stroke-width:.8;stroke-opacity:.7}
+.wax .shine {fill:none;stroke:#fff;stroke-opacity:.42;stroke-width:1.5;stroke-linecap:round}
+.seal svg:not(.wax) {width:27px;height:27px;stroke-width:1.8;filter:drop-shadow(0 1px 0 #00000080)}
+.below .seal {bottom:auto;top:15px;transform-origin:50% -20%}
+.below .seal .wax {rotate:180deg}
+:is(#dismiss-event,#card-home) {
+  position:absolute;right:-13px;top:-13px;width:30px;height:30px;border-radius:50%;
+  background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line),0 1px 4px #2c1b0f59
+}
+:is(#dismiss-event,#card-home) svg {width:12px;height:12px}
+#dismiss-event:hover {background:var(--event-color);color:#fffaf0}
+#show-event {grid-area:3/1;gap:3px;padding-inline:0;color:var(--copper);min-height:24px;font:500 11px var(--display)}
+#show-event svg {width:14px;height:14px}
+#show-event:hover {text-decoration:underline}
+#time #date:has(#show-event:not([hidden])) #period {display:none}
+
+/* While the clock runs, other places soften but stay readable. */
+#focus-veil {
+  --veil:#efe2c4;position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle max(70cqw,70cqh) at var(--spot-x) var(--spot-y),transparent 22%,color-mix(in srgb,var(--veil) 60%,transparent) 100%)
+}
+[data-tone=war] #focus-veil {--veil:#5b2a20}
+[data-tone=grief] #focus-veil {--veil:#3d393e}
+.focused.clock-running #focus-veil {opacity:1}
+.focused.clock-running .marker:not(.featured-city,:hover,:focus-visible) {opacity:.68}
+.focused.clock-running :is(#state-names,.landmark,.ornament) {opacity:.7}
+.focused.clock-running :is(#landmarks,#follow-printing,#compass) {visibility:hidden}
+#markers .featured-city {z-index:3}
+.show-beat #markers .featured-city>b {font-weight:750;font-size:17px}
+.focused #beat-note:not([inert])~#scale {display:none}
+
+/* Borders are lines until you ask about them. */
+.state-wash {fill:var(--ink);fill-opacity:0;stroke:none}
+.state-band {fill:none;stroke:var(--ink);stroke-width:9;stroke-opacity:0}
+.state-line {fill:none;stroke:#4a3524;stroke-width:1;stroke-opacity:.5}
+.political .state-wash {fill-opacity:.13}
+.political .state-band {stroke-opacity:.36}
+.political .state-line {stroke-opacity:.72}
+#italian-states .state-wash.hovered {fill-opacity:.3}
+#italian-states .here .state-wash {fill:var(--event-color);fill-opacity:.24}
+#italian-states .here .state-line {stroke:var(--event-color);stroke-width:2;stroke-opacity:.9}
+
+@media (prefers-reduced-motion:no-preference) {
+  #beat-note {transition:opacity .25s,visibility 0s}
+  #beat-note[inert] {transition:opacity .2s,visibility 0s .2s}
+  #beat-card {transition:background-color .35s,border-color .35s,color .25s}
+  #focus-veil {transition:opacity .6s}
+  .marker,#state-names,.landmark {transition:opacity .4s}
+  .state-wash,.state-line {transition:fill-opacity .5s,stroke-opacity .5s}
+  .seal {animation:stamp .5s ease-out both}
+    .major .seal::after {
+    content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--event-color);animation:proclaim 1.1s .32s ease-out both
+  }
+  .what,.when {animation:arrive-text .3s var(--arrive,0s) ease-out both}
+  .headline {animation:arrive-text .35s var(--arrive,0s) ease-out both}
+  .caption-text,.in-power {animation:arrive-text .35s var(--arrive,0s) ease-out both}
+  /* Frame, picture, label and rule come in as one. */
+  .picture,#beat-card .caption::before {animation:arrive-text .35s var(--arrive,0s) ease-out both}
+  .picture.loading {animation:none;opacity:0}
+  @keyframes stamp {40% {transform:scale(1.18)}}
+  @keyframes proclaim {to {transform:scale(2.5);opacity:0}}
+  @keyframes arrive-text {from {opacity:0}}
+}
+
+@container landscape (max-height:470px) and (min-height:331px) {
+  #beat-note {height:136px;bottom:14px}
+  .headline,.major .headline {font-size:22px;margin-top:3px}
+  #beat-card .caption-text {margin-top:4px;font-size:13px;line-height:1.35}
+  .in-power {display:none}
+}
+@container landscape (max-width:547px) {
+  #beat-note {height:216px;bottom:14px;width:calc(100% - 28px)}
+}
+@container (max-width:519px) {
+  #beat-card {grid-template-columns:34% minmax(0,1fr);gap:14px;padding:10px 15px 10px 10px}
+  #beat-card .caption {grid-template:17px 24px / 1fr;gap:0;padding-top:3px}
+  #beat-card .caption::before {display:none}
+  .what {font-size:11px;letter-spacing:.09em}
+  .what svg {width:15px;height:15px}
+  .when {text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .when time {font-size:19px}
+  .headline,.major .headline {font-size:21px;margin-top:3px}
+  #beat-card .caption-text {font-size:13px;line-height:1.34;margin-top:5px}
+  .in-power {display:none}
+  #dismiss-event {right:-6px}
+}
+@container landscape (max-width:710px) {
+  #beat-note:not([inert])~#follow-printing {top:auto;bottom:8px;left:8px;transform:none}
+}
+@container landscape (max-height:330px) {
+  #beat-note {--side-note:1;inset:auto auto 7px 8px;margin:0;width:min(44%,390px);height:min(122px,65%)}
+  #beat-card :is(.caption-text,.in-power) {display:none}
+  .headline,.major .headline {font-size:17px}
+  .what {font-size:10px}
+  .when {font-size:12px}
+  .when time {font-size:16px}
+  #scene:has(#beat-note:not([inert])) #location.route-note {inset:6px 8px auto auto;max-width:49%}
+  #scene #beat-note:not([inert])~#zoom {inset:auto 8px 8px auto}
+  #beat-note:not([inert])~#follow-printing {inset:6px auto auto 126px;transform:none}
+}
+
+/* The drawn map fades out where it ends, instead of stopping at a hard line. */
+#regional,#climate-wash {mask:linear-gradient(#000 95%,transparent),linear-gradient(90deg,#000 94%,transparent);mask-composite:intersect}
