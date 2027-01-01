@@ -291,7 +291,7 @@ function setLanguage(next,redraw=true) {
 function withChinese(then) {
   if (typeof chineseText!=='undefined') return then();
   const script=document.createElement('script');
-  script.src='zh.js';
+  script.src='zh.js?v=588682ddb5';
   script.onload=then;
   document.head.append(script);
 }
