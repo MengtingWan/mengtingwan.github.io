@@ -149,7 +149,7 @@ function labelMapPlaces() {
   for (const {el,name,x,y,featured,residents} of candidates) {
     if (named.has(name) || (residents && populationBudget<=0)) continue;
     const text=flowPlace(name,year);
-    const figure=heatTotals.has(name) && showFigures()?format(heatTotals.get(name)):'';
+    const figure=tollFigure(name) || (heatTotals.has(name) && showFigures()?format(heatTotals.get(name)):'');
     const half=pointCheck.measureText(say(text)).width*(featured && focused()?.76:.55)+6+(figure?figure.length*3.5+3:0);
     const side=(x<frame.left+frame.width/2?-1:1)*(half+10);
     const positions=[[side,0],[-side,0],[0,-19],[0,19],[side,-15],[-side,-15],[side,15],[-side,15]];

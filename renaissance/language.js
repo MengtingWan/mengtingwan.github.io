@@ -37,6 +37,7 @@ const chineseRules=[
   [/^Play (\d+) events? in (.+)$/,(_,n,c)=>`播放${t(c)}的${n}个事件`],
   [/^(\d+) (events?|links?|stories|story|records?|towns?|cities|places?|works?|years?|markets?)$/,(_,n,k)=>
     n+{event:'个事件',link:'条往来',stor:'篇故事',record:'条记录',town:'座城镇',cit:'座城市',place:'处地点',work:'件作品',year:'年',market:'个市场'}[k.replace(/(y|ies|s)$/,'')]],
+  [/^(\d+)( more)? places? hit in (\d{4}), deaths unknown$/,(_,n,more,y)=>`${y}年${more?'另':''}有${n}地遭瘟疫，死亡人数不详`],
   [/^(\d+) more (.+)$/,(_,n,k)=>`另有${t(`${n} ${k}`)}`],
   [/^(\d+) Italian cities$/,(_,n)=>`${n}座意大利城市`],
   [/^(\d+) printing towns$/,(_,n)=>`${n}座印刷城镇`],
@@ -85,16 +86,16 @@ const chineseRules=[
   [/^Now showing: (.+)$/,(_,name)=>`现在显示：${t(name)}`],
   [/^How busy trade was, (\d{4}) \(our estimate\)$/,(_,y)=>`${y}年贸易繁忙程度（本图估计）`],
   [/^Most: (.+)$/,(_,list)=>`最多：${list.split(', ').map(item=>item.replace(/^(.+?)( [\d,]+%?)?$/,(_,name,n='')=>t(name)+n)).join('、')}`],
-  [/^Plague reports within 100 km, (\d{4})$/,(_,y)=>`100公里内的瘟疫记录，${y}年`],
   [/^Battles & sieges within 100 km, (\d{4})(?:–(\d{4}))?$/,(_,a,b)=>`100公里内的战役与围城，${a}${b?`—${b}`:''}年`],
-  [/^(\d+) places? with plague in (\d{4})$/,(_,n,y)=>`${y}年有${n}地报告瘟疫`],
   [/^No plague reported in (\d{4})$/,(_,y)=>`${y}年没有瘟疫记录`],
   [/^(\d+) battles? (?:or siege|and sieges) in (\d{4})$/,(_,n,y)=>`${y}年有${n}场战役或围城`],
   [/^No battle or siege recorded in (\d{4})$/,(_,y)=>`${y}年没有战役或围城的记录`],
   [/^About ([\d.,]+) residents, estimated$/,(_,n)=>`约${number(n)}居民（推算）`],
   [/^City residents, figures for (\d{4})$/,(_,y)=>`城市居民，数字为${y}年`],
   [/^City residents, estimate for (\d{4})$/,(_,y)=>`城市居民，${y}年估计`],
-  [/^Plague reports within 100 km, (\d{4})–(\d{4})$/,(_,a,b)=>`100公里内的瘟疫记录，${a}—${b}年`],
+  [/^Share of residents killed, (\d{4})(?:–(\d{4}))?$/,(_,a,b)=>`死于瘟疫的居民比例，${a}${b?`—${b}`:''}年`],
+  [/^About (\d+) in 100 residents died of plague, (\d{4})(?:–(\d{4}))?$/,(_,n,a,b)=>`${a}${b?`—${b}`:''}年，每百名居民约有${n}人死于瘟疫`],
+  [/^Plague in (\d{4}), deaths unknown$/,(_,y)=>`${y}年有瘟疫，死亡人数不详`],
   [/^(?:(\d+)(?:–(\d+))? )?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,
     (_,a,b,m,y)=>`${y}年${months.indexOf(m)+1}月${a?`${a}${b?`—${b}`:''}日`:''}`],
   [/^(Spring|Summer|Autumn|Winter) (\d{4})$/,(_,s,y)=>`${y}年${{Spring:'春',Summer:'夏',Autumn:'秋',Winter:'冬'}[s]}`],
@@ -295,7 +296,7 @@ function setLanguage(next,redraw=true) {
 function withChinese(then) {
   if (typeof chineseText!=='undefined') return then();
   const script=document.createElement('script');
-  script.src='zh.js?v=37e95276d6';
+  script.src='zh.js?v=5a13d152b2';
   script.onload=then;
   document.head.append(script);
 }

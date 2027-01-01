@@ -290,9 +290,12 @@ function previewPlace(button,name,item,count,town=name) {
     if (curve) {
       const words=document.createElement('small'),chart=document.createElement('div');
       words.textContent=curve.words;
-      chart.innerHTML=curve.chart;
-      chart.className='tide-chart';
-      tip.append(words,chart);
+      tip.append(words);
+      if (curve.chart) {
+        chart.innerHTML=curve.chart;
+        chart.className='tide-chart';
+        tip.append(chart);
+      }
     }
     if (button.dataset.state) {
       const state=document.createElement('small');
@@ -452,7 +455,9 @@ function labelCities(groups) {
     const label=pin.querySelector('b');
     const showMark=!secondary && !compact && !mobile.matches && layer!=='all' && !!local && !populationMap();
     if (secondary) pointCheck.font=`500 ${mobile.matches?11:12}px ${cityFont}`;
-    const measurement=amount!=null && !secondary && showFigures()?residentMark(amount):null;
+    const toll=tollFigure(name);
+    const measurement=toll?{width:toll.length*8,html:`<span class="resident-count" aria-hidden="true">${toll}</span>`}:
+      amount!=null && !secondary && showFigures()?residentMark(amount):null;
     if (featured && visibleBeat()) pointCheck.font=`750 17px ${cityFont}`;
     const nameWidth=pointCheck.measureText(say(name)).width*1.1+(showMark?20:0);
     pointCheck.font=`600 ${mobile.matches?13:14}px ${cityFont}`;

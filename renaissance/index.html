@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="focus.css?v=bc3a15fb4c">
   <link rel="stylesheet" href="folio.css?v=5354553690">
   <link rel="stylesheet" href="craft.css?v=877cc9b238">
-  <link rel="stylesheet" href="living.css?v=7bb7ecad63">
+  <link rel="stylesheet" href="living.css?v=df0478ead9">
   <script defer src="population.js?v=db5a9f324f"></script>
   <script defer src="stories.js?v=78f399742e"></script>
   <script defer src="art.js?v=ec97f05de2"></script>
@@ -61,7 +61,7 @@
   <script defer src="moments.js?v=6b32ab5e8d"></script>
   <script defer src="overview.js?v=5439dfdbb0"></script>
   <script defer src="florence.js?v=637486d2c8"></script>
-  <script defer src="flows.js?v=01e5e87c45"></script>
+  <script defer src="flows.js?v=e727847265"></script>
   <script defer src="landscapes.js?v=5b63ff7872"></script>
   <script defer src="climate.js?v=84cfc5accd"></script>
   <script defer src="resources.js?v=6c184a7347"></script>
@@ -78,15 +78,16 @@
   <script defer src="threads.js?v=65e769ce67"></script>
   <script defer src="living.js?v=a58f2374bc"></script>
   <script defer src="plagues.js?v=aaa4f9cc34"></script>
+  <script defer src="plague-tolls.js?v=f0eb21a9fd"></script>
   <script defer src="battles.js?v=82b323d782"></script>
   <script defer src="minds.js?v=cccf7e2445"></script>
   <script defer src="commerce.js?v=f9b7d523db"></script>
   <script defer src="presses.js?v=f925bd9569"></script>
-  <script defer src="tides.js?v=55982d84b1"></script>
-  <script defer src="citations.js?v=683abda21f"></script>
+  <script defer src="tides.js?v=b073cbbf07"></script>
+  <script defer src="citations.js?v=14a3df84a0"></script>
   <script defer src="effects.js?v=1174bd8fa6"></script>
   <script defer src="sound.js?v=5cae815e0f"></script>
-  <script defer src="language.js?v=f93680af65"></script>
+  <script defer src="language.js?v=1e3c36b121"></script>
   <script defer src="captions.js?v=ca6f3729d5"></script>
   <script defer src="timeline.js?v=ef65225e2c"></script>
   <script defer src="diffusion.js?v=71c2570b66"></script>
@@ -96,7 +97,7 @@
   <script defer src="period.js?v=f41c6c0e78"></script>
   <script defer src="headlines.js?v=e4a2fa4b24"></script>
   <script defer src="focus.js?v=0a38de0bb0"></script>
-  <script defer src="map.js?v=b7708a0188"></script>
+  <script defer src="map.js?v=bcd8722628"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -282,7 +283,7 @@
             <g id="waters"></g>
             <g id="routes"></g>
             <g id="tide-routes" aria-hidden="true"></g>
-            <path id="tide-dots" aria-hidden="true"/>
+            <g id="tide-dots" aria-hidden="true"><path/><path/><path/></g>
             <g id="thread-trail"></g>
             <g id="overview-evidence" aria-hidden="true"></g>
           </svg>
@@ -468,11 +469,11 @@
     <details class="note-section"><summary><h3>What changes on the map</h3></summary>
     <p>The map shows one long change at a time. The story chooses which, and hands over only when the events really turn to something else. The key says so each time. To stay with one, select its name there. The × beside it takes it off and leaves the plain map. Follow the story hands the choice back.</p>
     <p><strong>Population.</strong> Violet shows where townspeople lived, and deepens where there were more of them. It thins after 1348 and slowly returns.</p>
-    <p><strong>Plague.</strong> Each dot is a place with a plague report in the year shown. The shading counts the reports within about 100 km over the last five years, on one scale for every year. Later centuries kept better records, so more reports do not always mean more plague. The record is close to blank for the Balkans, Constantinople, the Black Sea, Bohemia, Hungary, Scandinavia, the Low Countries and Russia. Plague reached those places too.</p>
+    <p><strong>Plague.</strong> Darker means more of the residents died, where historians can say how many. A full dot marks such a place, and its figure stands beside the name. The color stays for three years, so the path of an epidemic can be seen. A hollow dot is a place where plague was reported but no one knows how many died, and some of those outbreaks may have been terrible. For the Black Death, 114 places have a figure. They are estimates from tax rolls, wills, parish records and chronicles. A few have no recorded year and appear in the one usual for their region. The figures for Mantua in 1630 and Florence in 1527–1531 include years of siege. The record is close to blank for the Balkans, Constantinople, the Black Sea, Bohemia, Hungary, Scandinavia, the Low Countries and Russia. Plague reached those places too.</p>
     <p><strong>Culture.</strong> The map falls to dusk, and each city shines by its share of the artists, writers, scholars and composers at work in that decade. This rests on about 24,000 people whose places of birth, work or death are recorded. For more than half, the only clue is where they died. Women, craftspeople who left no name, and eastern Europe are all underrepresented. So the light is a guide to where recorded people gathered, not to talent.</p>
     <p><strong>Printing.</strong> Ink soaks into a town once a book is known to have been printed there, and darkens as more editions appear. It stops at 1500, where the catalogues of early printing stop. They count surviving books, so a town whose books were all read to pieces is missing or looks smaller than it was.</p>
     <p><strong>Trade.</strong> A route is drawn wider when it was busier, and the leading markets are shaded. Nobody counted this at the time. The widths are judgements on a scale of 0 to 4, made for this map from the studies listed under Trade in the full list. The least certain are Genoa to Palma, the salt road over the Alps, English and Dutch ships at Livorno, and Venice to Constantinople after 1454.</p>
-    <p><strong>War.</strong> Each dot is a battle or siege in the year shown. The shading counts those within about 100 km over the last ten years, on the same scale as plague. Every one counts once, whatever its size. Western Europe is better recorded than the east.</p>
+    <p><strong>War.</strong> Each dot is a battle or siege in the year shown. The shading counts those within about 100 km over the last ten years. Every one counts once, whatever its size. Western Europe is better recorded than the east.</p>
     
     </details>
     <details class="note-section"><summary><h3>City View and longer stories</h3></summary>

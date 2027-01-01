@@ -14,10 +14,11 @@ const leaders=(pairs,least,figure=()=>'')=>pairs.filter(([,n])=>n>=least).sort((
 
 const clampUnit=n=>Math.max(0,Math.min(1,n));
 
-// Plague and war are counted alike: how many reports within about 100 km, over the last few years.
-// One scale serves both and every year, so a color always stands for the same number.
 const countLevel=n=>Math.log(1+n)/Math.log(31);
-const countTicks=[1,3,10,30].map(n=>[n===30?'30+':String(n),countLevel(n)]);
+// Plague is shown by how many died, wherever historians can say. A count of reports would grow with the archives.
+const tollIn=(from,to,date,span=1)=>date<from?clampUnit(1-(from-date)/.7):clampUnit(span-(date-to));
+const sameSpot=(a,b,lat,lon)=>Math.hypot(a-lat,(b-lon)*.7)<.22;
+const tollNow=(name,date)=>plagueTolls.filter(([town,,,from,to])=>town===name && date>=from && date<to+3).sort((a,b)=>b[3]-a[3])[0];
 // A report comes in as its year arrives and leaves when the last of those years is over.
 const counted=(y,date,span)=>y>date?clampUnit(1-(y-date)/.7):clampUnit(span-(date-y));
 const spanWords=(date,span,from)=>{
@@ -58,20 +59,33 @@ const tides={
     spots:date=>tradeHubs.map(([,lat,lon,rank])=>[lat,lon,betweenYears(rank,tradeYears,date)/4])
   },
   plague:{
-    name:'Plague',from:1347,none:'No plague reports yet',span:5,
-    title:date=>`Plague reports within 100 km, ${spanWords(date,5,1347)}`,ticks:countTicks,
-    inks:[[0,92,84,78,0],[.2,92,84,78,.42],[.4,70,62,60,.6],[.7,42,36,38,.8],[1,14,12,16,.95]],
-    counts:date=>plagueReports.map(([lat,lon,years])=>[lat,lon,years.reduce((n,y)=>n+counted(y,date,5),0)]),
-    now:date=>plagueReports.filter(([,,years])=>years.includes(date)),
-    tally:(n,date)=>n?`${n} ${n===1?'place':'places'} with plague in ${date}`:`No plague reported in ${date}`
+    name:'Plague',from:1347,none:'No plague reports yet',
+    title:date=>`Share of residents killed, ${spanWords(date,3,1347)}`,
+    ticks:[['1 in 10',10],['1 in 4',25],['half',50]].map(([word,n])=>[word,n/60]),
+    inks:[[0,98,90,82,0],[.17,92,82,76,.34],[.42,72,60,60,.54],[.83,42,32,37,.74],[1,26,18,23,.84]],
+    // Two towns side by side share their color evenly. A death rate must not add up.
+    even:true,
+    spots:date=>plagueTolls.map(([,lat,lon,from,to,percent])=>[lat,lon,percent/60*tollIn(from,to,date,3)]),
+    towns:date=>plagueTolls.filter(([,,,from,to])=>date>=from && date<to+3).map(([name,lat,lon,,,percent])=>[name,lat,lon,percent]),
+    // A full dot where the toll is known, a hollow one where there is only a report.
+    now:date=>{
+      const known=plagueTolls.filter(([,,,from,to])=>date>=from && date<=to);
+      return [...known.map(([,lat,lon])=>[lat,lon]),...plagueReports.filter(([lat,lon,years])=>years.includes(date) &&
+        !known.some(([,a,b])=>sameSpot(a,b,lat,lon))).map(([lat,lon])=>[lat,lon,true])];
+    },
+    tally:(at,date)=>{
+      const unknown=at.filter(([,,hollow])=>hollow).length;
+      return unknown?`${unknown}${unknown<at.length?' more':''} ${unknown===1?'place':'places'} hit in ${date}, deaths unknown`:at.length?'':`No plague reported in ${date}`;
+    }
   },
   war:{
-    name:'War',from:1300,span:10,
-    title:date=>`Battles & sieges within 100 km, ${spanWords(date,10,1300)}`,ticks:countTicks,
+    name:'War',from:1300,
+    title:date=>`Battles & sieges within 100 km, ${spanWords(date,10,1300)}`,
+    ticks:[1,3,10,30].map(n=>[n===30?'30+':String(n),countLevel(n)]),
     inks:[[0,226,120,84,0],[.2,222,104,70,.42],[.4,208,66,42,.6],[.7,172,30,22,.8],[1,96,8,12,.95]],
     counts:date=>battles.map(([y,lat,lon])=>[lat,lon,counted(y,date,10)]),
     now:date=>battles.filter(([y])=>y===date).map(([,lat,lon])=>[lat,lon]),
-    tally:(n,date)=>n?`${n} ${n===1?'battle or siege':'battles and sieges'} in ${date}`:`No battle or siege recorded in ${date}`
+    tally:({length:n},date)=>n?`${n} ${n===1?'battle or siege':'battles and sieges'} in ${date}`:`No battle or siege recorded in ${date}`
   }
 };
 
@@ -131,17 +145,26 @@ function inkTable(name) {
 const field=document.createElement('canvas');
 [field.width,field.height]=[576,288];
 function paintTide(name,date) {
-  const canvas=$('#tide-wash'),context=canvas.getContext('2d'),{width,height}=field,{spots,counts}=tides[name];
-  const total=new Float32Array(width*height);
-  function spread(lat,lon,reach,add) {
+  const canvas=$('#tide-wash'),context=canvas.getContext('2d'),{width,height}=field,{spots,counts,even}=tides[name];
+  const total=new Float32Array(width*height),weight=even && new Float32Array(width*height),sum=even && new Float32Array(width*height);
+  function spread(lat,lon,reach,add,level) {
     const [x,y]=project({lat,lon}),cx=(x+2560)/16-.5,cy=(y+1536)/16-.5;
     const right=Math.min(width-1,cx+reach),bottom=Math.min(height-1,cy+reach);
     for (let row=Math.max(0,Math.ceil(cy-reach));row<=bottom;row++) for (let col=Math.max(0,Math.ceil(cx-reach));col<=right;col++) {
       const far=Math.hypot(col-cx,row-cy)/reach;
-      if (far<1) total[row*width+col]+=add(far);
+      if (far>=1) continue;
+      const at=row*width+col;
+      if (!even) {
+        total[at]+=add(far);
+        continue;
+      }
+      const near=Math.exp(-5*far*far)*(1-far**6),share=near**6;
+      total[at]=Math.max(total[at],near);
+      weight[at]+=share;
+      sum[at]+=share*Math.min(1,level);
     }
   }
-  // Reports add up. One counts in full nearby, by half at 100 km and not at all beyond 170.
+  // Battles add up. One counts in full nearby, by half at 100 km and not at all beyond 170.
   if (counts) for (const [lat,lon,n] of counts(date)) {
     if (n>.01) spread(lat,lon,170*32768/40075/Math.cos(lat*Math.PI/180)/16,far=>{
       const t=clampUnit((far-.18)/.82);
@@ -150,12 +173,13 @@ function paintTide(name,date) {
   }
   // A city's own figure sets its color. Neighbors run together without adding up.
   else for (const [lat,lon,level] of spots(date)) {
-    if (level>.03) spread(lat,lon,name==='printing'?11:15,far=>(Math.min(1,level)*Math.exp(-5*far*far)*(1-far**6))**4);
+    if (level>.03) spread(lat,lon,name==='printing'?11:15,far=>(Math.min(1,level)*Math.exp(-5*far*far)*(1-far**6))**4,level);
   }
   const table=inkTable(name),brush=field.getContext('2d'),image=brush.createImageData(width,height),colors=new Uint32Array(table.buffer);
   const pixels=new Uint32Array(image.data.buffer);
   for (let i=0;i<total.length;i++) {
-    const level=!total[i]?0:counts?countLevel(total[i]):Math.sqrt(Math.sqrt(total[i]));
+    if (!total[i] && name!=='culture') continue;
+    const level=counts?countLevel(total[i]):even?total[i]*sum[i]/weight[i]:Math.sqrt(Math.sqrt(total[i]));
     pixels[i]=colors[Math.min(255,Math.round(level*255))];
   }
   brush.putImageData(image,0,0);
@@ -171,7 +195,10 @@ function paintTide(name,date) {
 // A dot for each place hit in the year itself, over the color of the years behind it.
 function markNow(name,date) {
   const at=name && tides[name].now?.(Math.floor(date+.001)) || [];
-  $('#tide-dots').setAttribute('d',at.map(([lat,lon])=>`M${project({lat,lon}).map(n=>n.toFixed(1)).join(' ')}h0`).join(''));
+  const draw=places=>places.map(([lat,lon])=>`M${project({lat,lon}).map(n=>n.toFixed(1)).join(' ')}h0`).join('');
+  const [rim,dot,hole]=$('#tide-dots').children;
+  for (const path of [rim,dot]) path.setAttribute('d',draw(at));
+  hole.setAttribute('d',draw(at.filter(([,,hollow])=>hollow)));
 }
 
 // Where a change has places of its own, those are the ones the map names.
@@ -269,7 +296,7 @@ function drawTide() {
 
 function leadLine(name,date) {
   const {now,tally}=tides[name],at=Math.floor(date+.001);
-  if (tally) return tally(now(at).length,at);
+  if (tally) return tally(now(at),at);
   const names=tides[name].lead?.(date) || [];
   return names.length?`Most: ${names.join(', ')}`:'';
 }
@@ -371,9 +398,20 @@ function namePassage() {
   main.setAttribute('aria-label',words);
 }
 
+// The share who died, written beside a town's name while the plague map is up.
+const tollFigure=name=>{
+  const toll=$('main').dataset.tide==='plague' && !passage && tollNow(name,year);
+  return toll?`${toll[5]}%`:'';
+};
+
 // A town's own part in the change, for the note that appears over it.
 function tideCurve(name) {
   const main=$('main').dataset.tide;
+  if (main==='plague') {
+    const toll=tollNow(name,year),place=townNamed.get(name);
+    if (toll) return {words:`About ${toll[5]} in 100 residents died of plague, ${toll[3]===toll[4]?toll[3]:`${toll[3]}–${toll[4]}`}`};
+    return place && plagueReports.some(([lat,lon,years])=>years.includes(year) && sameSpot(lat,lon,place[1],place[2]))?{words:`Plague in ${year}, deaths unknown`}:null;
+  }
   const row=(main==='culture'?minds:main==='printing'?pressTowns:main==='trade'?tradeHubs:[]).find(r=>r[0]===name);
   if (!row) return null;
   const at=main==='culture'?date=>between(row[3],1300,10,date):main==='trade'?date=>betweenYears(row[3],tradeYears,date):

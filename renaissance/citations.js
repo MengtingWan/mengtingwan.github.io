@@ -40,6 +40,7 @@ function bibliography() {
     ['Events on the timeline',events.map(m=>({about:`${m.year} · ${eventHeadline(m).text}`,entries:cited(m)}))],
     ['Other events, in City View',all.filter(m=>!played(m)).map(m=>({about:`${m.year} · ${m.title}`,entries:cited(m)}))],
     ['Data behind the map',datasets.map(([about,source,url])=>({about,entries:[[source,url]]}))],
+    ['How many died of plague',tollSources.map(([source,url,about])=>({about,entries:[[source,url]]}))],
     ['Trade: how busy each route and market was',tradeEvidence.map(([source,url,about])=>({about,entries:[[source,url]]}))],
     ['Town populations beyond Europe',townSources.map(([source,url,names])=>({about:names,entries:[[source,url]]}))],
     ['Changes of borders in Italy',italyStateSources.map(s=>({about:s.claim,entries:[[s.source,s.url]]}))],

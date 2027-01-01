@@ -233,9 +233,15 @@ main[data-tide=war] .state-band {stroke-opacity:.42}
 main[data-tide=culture] #tide-wash {mix-blend-mode:normal}
 .tide-key {min-width:min(290px,100cqw - 60px)}
 #tide-dots {fill:none;stroke-linecap:round;stroke-width:calc(5.5 * var(--unit));stroke:#0c0a0c}
-main[data-tide=war] #tide-dots {stroke:#7c0a0a}
-.tide-key:is(.plague,.war) em::before {content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;vertical-align:1px;background:#0c0a0c}
-.tide-key.war em::before {background:#7c0a0a}
+#tide-dots path:first-child {stroke:#efe0bcb8;stroke-width:calc(7.5 * var(--unit))}
+#tide-dots path:last-child {stroke:#e9dab6;stroke-width:calc(2.6 * var(--unit))}
+main[data-tide=war] #tide-dots path:nth-child(2) {stroke:#7c0a0a}
+.tide-key:is(.plague,.war) em::before {content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;vertical-align:1px;border:2px solid #0c0a0c;box-sizing:border-box}
+.tide-key em:empty::before {display:none!important}
+.tide-key.war em::before {border-width:4px;border-color:#7c0a0a}
+main[data-tide=plague] #map .resident-count {color:#5d1710;font-weight:700}
+/* Names and figures stay legible on the darkest ground. */
+main[data-tide=plague] #map :is(.population-place,.network-place,.marker b,#markers b .resident-count) {opacity:1;text-shadow:0 0 2px #f6ead0,0 0 3px #f6ead0,0 0 5px #f6ead0,0 0 8px #f6ead0}
 /* Routes belong to the Trade map. Elsewhere only a voyage of the year is drawn. */
 main:not([data-tide=trade],[data-guide=trade]) #routes>g:not(.voyage),main[data-guide=trade] #tide-routes {display:none}
 main[data-tide=trade]:not([data-guide=trade]) #routes>g:not(.voyage)>:is(.route-ink,circle,.route-ship) {opacity:0}
