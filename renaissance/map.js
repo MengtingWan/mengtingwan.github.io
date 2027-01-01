@@ -481,7 +481,7 @@ function labelCities(groups) {
       const dy=focused() && sealHangs(y,x)?-17:24;
       // Near the side of the map the name slides inward, so none of it is cut off or lies under the buttons.
       let dx=clamp(x,(focused()?openMap().x:0)+half+6,w-half-4)-x;
-      const button=[$('#zoom'),$('#map-key')].find(el=>el.offsetWidth && y+dy+12>el.offsetTop && y+dy-12<el.offsetTop+el.offsetHeight
+      const button=[$('#zoom'),$('#map-key'),$('#extent')].find(el=>el.offsetWidth && y+dy+12>el.offsetTop && y+dy-12<el.offsetTop+el.offsetHeight
         && x+dx+half>el.offsetLeft && x+dx-half<el.offsetLeft+el.offsetWidth);
       if (button) {
         const past=x<button.offsetLeft?button.offsetLeft-half-x:x>button.offsetLeft+button.offsetWidth?button.offsetLeft+button.offsetWidth+half-x:dx;
@@ -1677,6 +1677,14 @@ window.addEventListener('resize',()=>{
   if (tour) frameStory(false);
   drawTrend();
 });
+// On a phone the title page has the screen to itself. When it closes, the controls arrive and the map is measured again.
+let titled=true;
+new ResizeObserver(()=>{
+  if (!titled || (unstarted && !$('#cartouche').hidden)) return;
+  titled=false;
+  fit();
+  drawTrend();
+}).observe(map);
 setupFlows();
 setupLandscapes();
 setupResources();
