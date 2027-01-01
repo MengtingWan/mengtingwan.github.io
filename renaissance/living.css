@@ -491,10 +491,14 @@ body {
   .opening #cartouche div {display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:310px;margin-inline:auto}
   .opening #cartouche div button {justify-content:center;padding-inline:6px;white-space:normal;text-wrap:balance;line-height:1.15;min-height:42px}
   .opening #begin-music {grid-column:1/-1}
-  /* A line may end only where the sentence pauses. */
+  /* A line may end only where the sentence pauses. Safari needs the zero-width spaces in zh.js for this. */
   :root:lang(zh) .opening #cartouche p {word-break:keep-all;max-width:13em;font-size:clamp(16px,4.3vw,18px);line-height:1.7}
   .opening #cartouche h2 b {white-space:nowrap}
   .opening #cartouche small {text-wrap:balance}
+}
+@container landscape (max-width:635px) and (max-height:690px) {
+  :root:lang(zh) .opening #cartouche p {line-height:1.52;margin:12px auto 14px}
+  :root:lang(zh) .opening #cartouche small {display:none}
 }
 @container landscape (max-width:635px) and (max-height:610px) {
   .opening #cartouche {padding:6px 10px 2px}

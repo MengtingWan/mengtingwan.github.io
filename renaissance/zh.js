@@ -1817,7 +1817,7 @@ const chineseText={"(1430s). Sung. Asteria · CC BY-SA 2.5":"（1430年代）。
 "Cisalpine Republic":"奇萨尔皮尼共和国",
 "Cispadane Rep.":"奇斯帕达纳共和国",
 "Cispadane Republic":"奇斯帕达纳共和国",
-"Cities went to war and plague kept coming back. Yet someone found David in an abandoned block of marble, and someone turned a telescope on the Moon and saw mountains.":"那时没有统一的意大利，只有争雄的城邦与王国。\n战火不断，瘟疫去而复来。\n就在这样的年月里，有人从弃石中雕出大卫，\n有人举起望远镜，看见月亮上的群山。",
+"Cities went to war and plague kept coming back. Yet someone found David in an abandoned block of marble, and someone turned a telescope on the Moon and saw mountains.":"那时没有统一的意大利，​只有争雄的城邦与王国。\n战火不断，​瘟疫去而复来。\n就在这样的年月里，​有人从弃石中雕出大卫，\n有人举起望远镜，​看见月亮上的群山。",
 "Citizen councils and hired magistrates governed.":"由市民议会和受聘的行政官共同治理。",
 "Citizen councils governed after the Petrucci were expelled.":"彼得鲁奇家族被逐后，由市民议会治理。",
 "Citizen councils governed, although the popes claimed sovereignty.":"教皇声称拥有主权，治理城市的却是市民议会。",
