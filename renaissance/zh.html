@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="focus.css?v=bc3a15fb4c">
   <link rel="stylesheet" href="folio.css?v=5354553690">
   <link rel="stylesheet" href="craft.css?v=877cc9b238">
-  <link rel="stylesheet" href="living.css?v=0c58726e0b">
+  <link rel="stylesheet" href="living.css?v=7bb7ecad63">
   <script defer src="population.js?v=db5a9f324f"></script>
   <script defer src="stories.js?v=78f399742e"></script>
   <script defer src="art.js?v=ec97f05de2"></script>
@@ -82,12 +82,12 @@
   <script defer src="minds.js?v=cccf7e2445"></script>
   <script defer src="commerce.js?v=f9b7d523db"></script>
   <script defer src="presses.js?v=f925bd9569"></script>
-  <script defer src="tides.js?v=f9118e0e10"></script>
+  <script defer src="tides.js?v=55982d84b1"></script>
   <script defer src="citations.js?v=683abda21f"></script>
   <script defer src="effects.js?v=1174bd8fa6"></script>
   <script defer src="sound.js?v=5cae815e0f"></script>
-  <script defer src="zh.js?v=588682ddb5"></script>
-  <script defer src="language.js?v=cc57d4ca1d"></script>
+  <script defer src="zh.js?v=37e95276d6"></script>
+  <script defer src="language.js?v=f93680af65"></script>
   <script defer src="captions.js?v=ca6f3729d5"></script>
   <script defer src="timeline.js?v=ef65225e2c"></script>
   <script defer src="diffusion.js?v=71c2570b66"></script>
@@ -283,6 +283,7 @@
             <g id="waters"></g>
             <g id="routes"></g>
             <g id="tide-routes" aria-hidden="true"></g>
+            <path id="tide-dots" aria-hidden="true"/>
             <g id="thread-trail"></g>
             <g id="overview-evidence" aria-hidden="true"></g>
           </svg>
@@ -468,11 +469,11 @@
     <details class="note-section"><summary><h3>What changes on the map</h3></summary>
     <p>The map shows one long change at a time. The story chooses which, and hands over only when the events really turn to something else. The key says so each time. To stay with one, select its name there. The × beside it takes it off and leaves the plain map. Follow the story hands the choice back.</p>
     <p><strong>Population.</strong> Violet shows where townspeople lived, and deepens where there were more of them. It thins after 1348 and slowly returns.</p>
-    <p><strong>Plague.</strong> A town turns black in a year with a plague report. A thinner gray lingers for five years. The record is close to blank for the Balkans, Constantinople, the Black Sea, Bohemia, Hungary, Scandinavia, the Low Countries and Russia. Plague reached those places too.</p>
+    <p><strong>Plague.</strong> Each dot is a place with a plague report in the year shown. The shading counts the reports within about 100 km over the last five years, on one scale for every year. Later centuries kept better records, so more reports do not always mean more plague. The record is close to blank for the Balkans, Constantinople, the Black Sea, Bohemia, Hungary, Scandinavia, the Low Countries and Russia. Plague reached those places too.</p>
     <p><strong>Culture.</strong> The map falls to dusk, and each city shines by its share of the artists, writers, scholars and composers at work in that decade. This rests on about 24,000 people whose places of birth, work or death are recorded. For more than half, the only clue is where they died. Women, craftspeople who left no name, and eastern Europe are all underrepresented. So the light is a guide to where recorded people gathered, not to talent.</p>
     <p><strong>Printing.</strong> Ink soaks into a town once a book is known to have been printed there, and darkens as more editions appear. It stops at 1500, where the catalogues of early printing stop. They count surviving books, so a town whose books were all read to pieces is missing or looks smaller than it was.</p>
     <p><strong>Trade.</strong> A route is drawn wider when it was busier, and the leading markets are shaded. Nobody counted this at the time. The widths are judgements on a scale of 0 to 4, made for this map from the studies listed under Trade in the full list. The least certain are Genoa to Palma, the salt road over the Alps, English and Dutch ships at Livorno, and Venice to Constantinople after 1454.</p>
-    <p><strong>War.</strong> A battle or siege burns red in its year. A paler mark stays for ten years, so a long war shows its path. Better-known wars leave larger marks, and western Europe is better recorded than the east.</p>
+    <p><strong>War.</strong> Each dot is a battle or siege in the year shown. The shading counts those within about 100 km over the last ten years, on the same scale as plague. Every one counts once, whatever its size. Western Europe is better recorded than the east.</p>
     
     </details>
     <details class="note-section"><summary><h3>City View and longer stories</h3></summary>

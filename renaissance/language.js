@@ -78,19 +78,23 @@ const chineseRules=[
   [/^The series has no estimate for (.+) in (\d{4})\. A gap does not mean the city was empty\.$/,(_,c,y)=>`这份数据没有${t(c)}在${y}年的估计。空缺不代表城中无人。`],
   [/^Map color in (\d{4})$/,(_,y)=>`${y}年的地图色调`],
   [/^(\d+) moments$/,(_,n)=>`${n}个事件`],
-  [/^Artists and scholars at work, (\d{4})$/,(_,y)=>`活跃的艺术家与学者，${y}年`],
-  [/^Printed books: (\d+) towns? by (\d{4})$/,(_,n,y)=>`印本书籍：到${y}年共${n}城`],
+  [/^Share of Europe’s artists and scholars, (\d{4})$/,(_,y)=>`${y}年，各城占全欧艺术家与学者的比例`],
+  [/^Editions printed in each town by (\d{4})$/,(_,y)=>`到${y}年，各城印行的版本数`],
   [/^About ([\d,.]+) in 100 of Europe’s known artists and scholars$/,(_,n)=>`每百名有记载的欧洲艺术家与学者中约有${n}人在此`],
   [/^About ([\d,.]+) known editions$/,(_,n)=>`已知约${n}种版本`],
   [/^Now showing: (.+)$/,(_,name)=>`现在显示：${t(name)}`],
-  [/^Trade routes, (\d{4})$/,(_,y)=>`商路，${y}年`],
-  [/^Most: (.+)$/,(_,list)=>`最多：${list.split(', ').map(t).join('、')}`],
-  [/^Plague reports, (\d{4})$/,(_,y)=>`瘟疫记录，${y}年`],
-  [/^Battles and sieges, (\d{4})$/,(_,y)=>`战役与围城，${y}年`],
+  [/^How busy trade was, (\d{4}) \(our estimate\)$/,(_,y)=>`${y}年贸易繁忙程度（本图估计）`],
+  [/^Most: (.+)$/,(_,list)=>`最多：${list.split(', ').map(item=>item.replace(/^(.+?)( [\d,]+%?)?$/,(_,name,n='')=>t(name)+n)).join('、')}`],
+  [/^Plague reports within 100 km, (\d{4})$/,(_,y)=>`100公里内的瘟疫记录，${y}年`],
+  [/^Battles & sieges within 100 km, (\d{4})(?:–(\d{4}))?$/,(_,a,b)=>`100公里内的战役与围城，${a}${b?`—${b}`:''}年`],
+  [/^(\d+) places? with plague in (\d{4})$/,(_,n,y)=>`${y}年有${n}地报告瘟疫`],
+  [/^No plague reported in (\d{4})$/,(_,y)=>`${y}年没有瘟疫记录`],
+  [/^(\d+) battles? (?:or siege|and sieges) in (\d{4})$/,(_,n,y)=>`${y}年有${n}场战役或围城`],
+  [/^No battle or siege recorded in (\d{4})$/,(_,y)=>`${y}年没有战役或围城的记录`],
   [/^About ([\d.,]+) residents, estimated$/,(_,n)=>`约${number(n)}居民（推算）`],
   [/^City residents, figures for (\d{4})$/,(_,y)=>`城市居民，数字为${y}年`],
   [/^City residents, estimate for (\d{4})$/,(_,y)=>`城市居民，${y}年估计`],
-  [/^Plague reports, (\d{4})–(\d{4})$/,(_,a,b)=>`瘟疫记录，${a}—${b}年`],
+  [/^Plague reports within 100 km, (\d{4})–(\d{4})$/,(_,a,b)=>`100公里内的瘟疫记录，${a}—${b}年`],
   [/^(?:(\d+)(?:–(\d+))? )?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,
     (_,a,b,m,y)=>`${y}年${months.indexOf(m)+1}月${a?`${a}${b?`—${b}`:''}日`:''}`],
   [/^(Spring|Summer|Autumn|Winter) (\d{4})$/,(_,s,y)=>`${y}年${{Spring:'春',Summer:'夏',Autumn:'秋',Winter:'冬'}[s]}`],
@@ -291,7 +295,7 @@ function setLanguage(next,redraw=true) {
 function withChinese(then) {
   if (typeof chineseText!=='undefined') return then();
   const script=document.createElement('script');
-  script.src='zh.js?v=588682ddb5';
+  script.src='zh.js?v=37e95276d6';
   script.onload=then;
   document.head.append(script);
 }

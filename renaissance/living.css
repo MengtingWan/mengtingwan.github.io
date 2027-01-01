@@ -8,8 +8,8 @@
 .heat-key i {display:block;height:9px;background:linear-gradient(90deg,#c4a0ce00,#9e68b0a0 30%,#703a8ad8 68%,#42185c)}
 .heat-key small {position:absolute;bottom:0;translate:-50%;font-size:13px;line-height:1;color:#4f3820;white-space:nowrap}
 .heat-key small::before {content:"";position:absolute;left:50%;bottom:14px;height:13px;border-left:1px solid #3a281899}
-.heat-key small:last-child {translate:-100%}
-.heat-key small:last-child::before {left:auto;right:0}
+.heat-key small:is(:last-child,.end) {translate:-100%}
+.heat-key small:is(:last-child,.end)::before {left:auto;right:0}
 #layer-key {font-size:15px!important;color:#3f2d1b!important;border:0;padding:3px 6px}
 .population-place {opacity:.78;color:#4a3320}
 .population-place:hover,button:hover>.population-place,main[data-guide=population] .population-place {opacity:1}
@@ -228,19 +228,20 @@ main[data-guide=population] #state-names {opacity:0}
 #tide-wash.shown {opacity:1}
 main[data-tide=war] .state-wash {fill-opacity:.1}
 main[data-tide=war] .state-band {stroke-opacity:.42}
-#layer-key .tide-key small {left:0;translate:0}
-#layer-key .tide-key small:nth-of-type(2) {left:auto;right:0}
-.tide-key small::before {display:none}
 @media (prefers-reduced-motion:no-preference) {#tide-wash {transition:opacity 1.1s ease-in-out}}
 
 main[data-tide=culture] #tide-wash {mix-blend-mode:normal}
+.tide-key {min-width:min(290px,100cqw - 60px)}
+#tide-dots {fill:none;stroke-linecap:round;stroke-width:calc(5.5 * var(--unit));stroke:#0c0a0c}
+main[data-tide=war] #tide-dots {stroke:#7c0a0a}
+.tide-key:is(.plague,.war) em::before {content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;vertical-align:1px;background:#0c0a0c}
+.tide-key.war em::before {background:#7c0a0a}
 /* Routes belong to the Trade map. Elsewhere only a voyage of the year is drawn. */
 main:not([data-tide=trade],[data-guide=trade]) #routes>g:not(.voyage),main[data-guide=trade] #tide-routes {display:none}
 main[data-tide=trade]:not([data-guide=trade]) #routes>g:not(.voyage)>:is(.route-ink,circle,.route-ship) {opacity:0}
 #tide-routes .route-ink {fill:none;stroke:#0b6350;stroke-linecap:round;stroke-width:calc((.9 + var(--busy) * 1.25) * var(--unit));stroke-dasharray:calc(7 * var(--unit)) calc(5 * var(--unit))}
 #tide-routes .land-route .route-ink {stroke:#1c5243;stroke-width:calc((1 + var(--busy) * .75) * var(--unit));stroke-dasharray:var(--unit) calc(5 * var(--unit))}
-.tide-key.culture i {background:linear-gradient(90deg,#4a3f52,#8d6b46 35%,#e6b04a 75%,#ffe6a6)}
-.tide-key.trade i {height:9px;background:#0e6854;clip-path:polygon(0 44%,100% 0,100% 100%,0 56%)}
+.tide-key.trade i {clip-path:polygon(0 44%,100% 0,100% 100%,0 56%)}
 .tide-key:has(em) {padding-bottom:37px!important}
 .tide-key em {position:absolute;left:0;right:0;bottom:0;font-size:14.5px;line-height:1.1;color:#8c2f1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tide-key:has(em) small {bottom:19px!important}
@@ -284,7 +285,6 @@ main[data-tide=culture] .ornament {opacity:.5}
 .tide-curve circle {fill:#8c2f1f}
 .passing #city-light {display:none}
 .passing .marker b::after {display:none}
-.tide-key.printing>i {background:linear-gradient(90deg,#1a4aa81a,#1a4aa8a0 50%,#103080)!important}
 .passing #follow-printing {display:none}
 .passing #overview-evidence {display:none}
 
@@ -364,16 +364,6 @@ main[data-tide=war] #map-key {--now:var(--war)}
 @media (max-height:560px) {main:not(.touring,.florence,.home-view,[data-guide]):has(#tide-now:not([hidden])) #scene #map-key {inset:9px auto auto 154px}}
 
 #scene #map-key {width:376px;max-width:calc(100% - 24px)}
-#map-key .age-key {padding-bottom:0!important}
-#layer-key .ages,#layer-key .ages>span {justify-content:flex-start}
-.ages {display:flex;gap:20px;margin-top:3px}
-.ages>span {display:flex;align-items:center;gap:8px}
-#layer-key .ages i {width:24px;height:15px;border-radius:2px;background:var(--fresh);box-shadow:inset 0 0 0 1px #2a1a0c40}
-#layer-key .ages>span+span i {background:var(--past)}
-#layer-key .ages small {position:static;translate:none;font-size:15px;color:#4f3820}
-#layer-key .ages small::before {display:none}
-.age-key.plague {--fresh:#3b3734;--past:#a9a08c}
-.age-key.war {--fresh:#c9382a;--past:#d3a58c}
 #routes .voyage .route-ink {stroke:#0b6350}
 [data-tone=grief] #beat-note {--pigment:#dcc7b2}
 #sides .other::before {background:#7d6b55}
@@ -385,9 +375,6 @@ main[data-tide=war] #map-key {--now:var(--war)}
 #map-key .key-link svg {width:12px;height:12px}
 #scene #map-key .key-link[hidden],main[data-guide] #scene #map-key .key-link,.opening:has(#cartouche:not([hidden])) .key-link {display:none}
 #layer-key[hidden]~#tide-pick {margin-top:0;padding-top:0!important;border:0}
-#layer-key .age-key>.ages {display:flex;padding:0;margin-left:0;width:auto}
-#layer-key .ages>span {padding:0}
-#layer-key .ages::before,#layer-key .ages>span::before {display:none}
 /* With its card closed, an event leaves only its name marked. A glow would read as part of the map's measure. */
 main:not(.focused) .beat-ring {display:none}
 /* On the dark map even the featured name is lettered in light. */

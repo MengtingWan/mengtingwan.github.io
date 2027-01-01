@@ -1,19 +1,5 @@
 // The map shows one long change at a time: where people lived, where plague was reported, where
 // armies fought. The story chooses which one leads, unless the reader holds one.
-const washInk=new Map();
-function softStamp(color,radius) {
-  const key=color+radius;
-  if (washInk.has(key)) return washInk.get(key);
-  const stamp=document.createElement('canvas');
-  stamp.width=stamp.height=radius*2;
-  const context=stamp.getContext('2d'),fade=context.createRadialGradient(radius,radius,0,radius,radius,radius);
-  for (const [at,alpha] of [[0,1],[.25,.82],[.5,.42],[.75,.12],[1,0]]) fade.addColorStop(at,`rgb(${color} / ${alpha})`);
-  context.fillStyle=fade;
-  context.fillRect(0,0,radius*2,radius*2);
-  washInk.set(key,stamp);
-  return stamp;
-}
-
 // A value read between two dated figures.
 function between(figures,first,step,date) {
   const at=clampUnit((date-first)/(step*(figures.length-1)))*(figures.length-1),i=Math.min(figures.length-2,Math.floor(at));
@@ -23,70 +9,69 @@ function betweenYears(figures,years,date) {
   const i=Math.max(0,Math.min(years.length-2,years.findLastIndex(y=>y<=date)));
   return figures[i]+(figures[i+1]-figures[i])*clampUnit((date-years[i])/(years[i+1]-years[i]));
 }
-const leaders=(pairs,least)=>pairs.filter(([,n])=>n>=least).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([name])=>flowPlace(name,year));
+const leaders=(pairs,least,figure=()=>'')=>pairs.filter(([,n])=>n>=least).sort((a,b)=>b[1]-a[1]).slice(0,3)
+  .map(([name,n])=>`${flowPlace(name,year)} ${figure(n)}`.trim());
 
 const clampUnit=n=>Math.max(0,Math.min(1,n));
+
+// Plague and war are counted alike: how many reports within about 100 km, over the last few years.
+// One scale serves both and every year, so a color always stands for the same number.
+const countLevel=n=>Math.log(1+n)/Math.log(31);
+const countTicks=[1,3,10,30].map(n=>[n===30?'30+':String(n),countLevel(n)]);
+// A report comes in as its year arrives and leaves when the last of those years is over.
+const counted=(y,date,span)=>y>date?clampUnit(1-(y-date)/.7):clampUnit(span-(date-y));
+const spanWords=(date,span,from)=>{
+  const first=Math.max(from,date-span+1);
+  return first===date?String(date):`${first}–${date}`;
+};
+
+// Each change has one scale: `level` turns a figure into a place on it, `inks` gives the color there, and
+// `ticks` are the figures named in the key. The map and its key are both drawn from these.
 const tides={
   residents:{name:'Population'},
   culture:{
-    name:'Culture',from:1300,title:date=>`Artists and scholars at work, ${date}`,ends:['a few','many'],
-    lead:date=>leaders(minds.map(([name,,,share])=>[name,between(share,1300,10,date)]),8),
+    name:'Culture',from:1300,title:date=>`Share of Europe’s artists and scholars, ${date}`,
+    ticks:[1,3,6,10].map(n=>[`${n}%${n===10?'+':''}`,Math.sqrt(n/10)]),
     // Dusk falls on the map, and the cities where people were painting, writing and arguing light it.
-    dusk:.62,
-    marks:date=>minds.flatMap(([,lat,lon,share])=>{
-      const light=Math.sqrt(between(share,1300,10,date)/90);
-      return light>.12?[[lat,lon,'255 196 84',Math.round(8+25*light),clampUnit(.3+light)]]:[];
-    }),
+    inks:[[0,26,20,38,.62],[.22,74,52,46,.56],[.5,206,140,50,.5],[.78,255,200,92,.56],[1,255,238,178,.74]],
+    lead:date=>leaders(minds.map(([name,,,share])=>[name,between(share,1300,10,date)]),8,n=>`${Math.round(n/10)}%`),
+    spots:date=>minds.map(([,lat,lon,share])=>[lat,lon,Math.sqrt(between(share,1300,10,date)/100)]),
     towns:date=>minds.map(([name,lat,lon,share])=>[name,lat,lon,between(share,1300,10,date)]).filter(([,,,n])=>n>=5)
   },
   printing:{
-    name:'Printing',from:1450,to:1500,ends:['a few editions','thousands'],
-    none:'No books are printed in Europe yet',
-    title:date=>{
-      const count=pressTowns.filter(p=>p[3]<=date).length;
-      return `Printed books: ${count} ${count===1?'town':'towns'} by ${Math.min(date,1500)}`;
-    },
-    lead:date=>leaders(pressTowns.map(([name,,,,made])=>[name,betweenYears(made,pressYears,date)]),20),
-    // Ink spreads through the paper as more books are made. A town new to the trade is still wet.
-    marks:date=>pressTowns.flatMap(([,lat,lon,first,made])=>{
-      const age=date-first;
-      if (age<-.7) return [];
-      const depth=clampUnit(Math.log10(1+betweenYears(made,pressYears,date))/3.5),wet=age<0?1+age/.7:clampUnit(1-age/5);
-      return [[lat,lon,'26 74 168',Math.round(4+20*depth*depth),(.3+.45*depth)*(age<0?wet:1)],...(wet>0?[[lat,lon,'16 48 128',7,.8*wet]]:[])];
-    }),
+    name:'Printing',from:1450,to:1500,none:'No books are printed in Europe yet',
+    title:date=>`Editions printed in each town by ${Math.min(date,1500)}`,
+    ticks:[10,100,1000].map(n=>[n===1000?'1,000':String(n),Math.log10(1+n)/3.5]),
+    // Ink spreads through the paper as more books are made.
+    inks:[[0,74,124,206,0],[.1,70,118,204,.34],[.5,36,84,178,.66],[1,12,36,104,.94]],
+    lead:date=>leaders(pressTowns.map(([name,,,,made])=>[name,betweenYears(made,pressYears,date)]),20,n=>format(Math.round(n))),
+    spots:date=>pressTowns.filter(([,,,first])=>date>first-.7).map(([,lat,lon,first,made])=>
+      [lat,lon,clampUnit((date-first+.7)/.7)*Math.log10(1+Math.max(1,betweenYears(made,pressYears,date)))/3.5]),
     towns:date=>pressTowns.map(([name,lat,lon,,made])=>[name,lat,lon,betweenYears(made,pressYears,date)]).filter(([,,,n])=>n>=1)
   },
   trade:{
-    name:'Trade',from:1300,title:date=>`Trade routes, ${date}`,ends:['occasional','among the busiest'],
+    name:'Trade',from:1300,title:date=>`How busy trade was, ${date} (our estimate)`,
+    ticks:['local','regional','major','leading'].map((word,i)=>[word,(i+1)/4]),
+    inks:[[0,40,140,112,0],[.25,40,140,112,.3],[.5,24,122,96,.52],[.75,14,100,80,.72],[1,4,62,52,.92]],
     lead:date=>leaders(tradeHubs.map(([name,,,rank])=>[name,betweenYears(rank,tradeYears,date)]),3.4),
     towns:date=>tradeHubs.map(([name,lat,lon,rank])=>[name,lat,lon,betweenYears(rank,tradeYears,date)]).filter(([,,,n])=>n>=1.5),
-    marks:date=>tradeHubs.flatMap(([,lat,lon,rank])=>{
-      const size=betweenYears(rank,tradeYears,date)/4;
-      return size>.05?[[lat,lon,'14 104 84',Math.round(8+24*size),.25+.6*size]]:[];
-    })
+    spots:date=>tradeHubs.map(([,lat,lon,rank])=>[lat,lon,betweenYears(rank,tradeYears,date)/4])
   },
   plague:{
-    name:'Plague',from:1347,none:'No plague reports yet',title:date=>`Plague reports, ${year===1348 && date>1348 && date<=1351 && !passage?'1348–':''}${date}`,ages:['This year','Past 5 years'],
-    // Black for a report this year, then a thin gray that lifts over the next five.
-    marks:date=>plagueReports.flatMap(([lat,lon,years])=>{
-      let depth=0;
-      for (const y of years) {
-        const age=date-y;
-        if (age>-.7 && age<6) depth=Math.max(depth,age<0?1+age/.7:age<1?1-.6*age:.4*(6-age)/5);
-      }
-      return depth>.02?[[lat,lon,'24 22 24',28,.62*depth]]:[];
-    })
+    name:'Plague',from:1347,none:'No plague reports yet',span:5,
+    title:date=>`Plague reports within 100 km, ${spanWords(date,5,1347)}`,ticks:countTicks,
+    inks:[[0,92,84,78,0],[.2,92,84,78,.42],[.4,70,62,60,.6],[.7,42,36,38,.8],[1,14,12,16,.95]],
+    counts:date=>plagueReports.map(([lat,lon,years])=>[lat,lon,years.reduce((n,y)=>n+counted(y,date,5),0)]),
+    now:date=>plagueReports.filter(([,,years])=>years.includes(date)),
+    tally:(n,date)=>n?`${n} ${n===1?'place':'places'} with plague in ${date}`:`No plague reported in ${date}`
   },
   war:{
-    name:'War',from:1300,title:date=>`Battles and sieges, ${date}`,ages:['This year','Past 10 years'],
-    // This year's fighting burns red. A pale scar shows the ten years before it.
-    marks:date=>battles.flatMap(([y,lat,lon,,pages])=>{
-      const age=date-y;
-      if (age<-.7 || age>10) return [];
-      const size=.45+.55*Math.min(1,Math.log2(1+pages)/4.5),fresh=clampUnit(age<0?1+age/.7:1-age);
-      const scar=age<0?0:1-age/11;
-      return [[lat,lon,'150 62 44',13,.5*size*scar],...(fresh>0?[[lat,lon,'206 32 18',Math.round(15+12*size),.62*size*fresh]]:[])];
-    })
+    name:'War',from:1300,span:10,
+    title:date=>`Battles & sieges within 100 km, ${spanWords(date,10,1300)}`,ticks:countTicks,
+    inks:[[0,226,120,84,0],[.2,222,104,70,.42],[.4,208,66,42,.6],[.7,172,30,22,.8],[1,96,8,12,.95]],
+    counts:date=>battles.map(([y,lat,lon])=>[lat,lon,counted(y,date,10)]),
+    now:date=>battles.filter(([y])=>y===date).map(([,lat,lon])=>[lat,lon]),
+    tally:(n,date)=>n?`${n} ${n===1?'battle or siege':'battles and sieges'} in ${date}`:`No battle or siege recorded in ${date}`
   }
 };
 
@@ -131,33 +116,62 @@ function leadingTide() {
 }
 
 let tideShown=null,tideDate=null,tideFrame=null;
+const tideInks=new Map();
+function inkTable(name) {
+  if (tideInks.has(name)) return tideInks.get(name);
+  const {inks}=tides[name],table=new Uint8ClampedArray(1024);
+  for (let i=0;i<256;i++) {
+    const level=i/255,k=Math.max(1,inks.findIndex(([at])=>at>=level)),[from,...low]=inks[k-1],[to,...high]=inks[k];
+    for (let c=0;c<4;c++) table[i*4+c]=(low[c]+(high[c]-low[c])*(level-from)/(to-from))*(c===3?255:1);
+  }
+  tideInks.set(name,table);
+  return table;
+}
+
+const field=document.createElement('canvas');
+[field.width,field.height]=[576,288];
 function paintTide(name,date) {
-  const canvas=$('#tide-wash'),context=canvas.getContext('2d'),{width,height}=canvas,{dusk}=tides[name];
-  const marks=tides[name].marks(date);
-  function stampAll(mode,strength,size=1,color) {
-    context.globalCompositeOperation=mode;
-    for (const [lat,lon,ink,radius,alpha] of marks) {
-      const [x,y]=project({lat,lon}),r=Math.max(2,Math.round(radius*size));
-      context.globalAlpha=alpha*strength;
-      context.drawImage(softStamp(color || ink,r),(x+2560)/8-r,(y+1536)/8-r);
+  const canvas=$('#tide-wash'),context=canvas.getContext('2d'),{width,height}=field,{spots,counts}=tides[name];
+  const total=new Float32Array(width*height);
+  function spread(lat,lon,reach,add) {
+    const [x,y]=project({lat,lon}),cx=(x+2560)/16-.5,cy=(y+1536)/16-.5;
+    const right=Math.min(width-1,cx+reach),bottom=Math.min(height-1,cy+reach);
+    for (let row=Math.max(0,Math.ceil(cy-reach));row<=bottom;row++) for (let col=Math.max(0,Math.ceil(cx-reach));col<=right;col++) {
+      const far=Math.hypot(col-cx,row-cy)/reach;
+      if (far<1) total[row*width+col]+=add(far);
     }
-    context.globalAlpha=1;
-    context.globalCompositeOperation='source-over';
   }
-  context.clearRect(0,0,width,height);
-  if (dusk) {
-    // Each lamp first gives the map back its daylight, then colors it.
-    context.fillStyle=`rgb(26 20 38 / ${dusk})`;
-    context.fillRect(0,0,width,height);
-    stampAll('destination-out',1);
-    stampAll('source-over',.34);
-    stampAll('source-over',.95,.24,'255 232 164');
-    return;
+  // Reports add up. One counts in full nearby, by half at 100 km and not at all beyond 170.
+  if (counts) for (const [lat,lon,n] of counts(date)) {
+    if (n>.01) spread(lat,lon,170*32768/40075/Math.cos(lat*Math.PI/180)/16,far=>{
+      const t=clampUnit((far-.18)/.82);
+      return n*(1-t*t*(3-2*t));
+    });
   }
-  stampAll('source-over',1);
-  context.globalCompositeOperation='destination-in';
-  context.drawImage(landMask(),0,0,width,height);
+  // A city's own figure sets its color. Neighbors run together without adding up.
+  else for (const [lat,lon,level] of spots(date)) {
+    if (level>.03) spread(lat,lon,name==='printing'?11:15,far=>(Math.min(1,level)*Math.exp(-5*far*far)*(1-far**6))**4);
+  }
+  const table=inkTable(name),brush=field.getContext('2d'),image=brush.createImageData(width,height),colors=new Uint32Array(table.buffer);
+  const pixels=new Uint32Array(image.data.buffer);
+  for (let i=0;i<total.length;i++) {
+    const level=!total[i]?0:counts?countLevel(total[i]):Math.sqrt(Math.sqrt(total[i]));
+    pixels[i]=colors[Math.min(255,Math.round(level*255))];
+  }
+  brush.putImageData(image,0,0);
+  context.globalCompositeOperation='copy';
+  context.drawImage(field,0,0,canvas.width,canvas.height);
+  if (name!=='culture') {
+    context.globalCompositeOperation='destination-in';
+    context.drawImage(landMask(),0,0,canvas.width,canvas.height);
+  }
   context.globalCompositeOperation='source-over';
+}
+
+// A dot for each place hit in the year itself, over the color of the years behind it.
+function markNow(name,date) {
+  const at=name && tides[name].now?.(Math.floor(date+.001)) || [];
+  $('#tide-dots').setAttribute('d',at.map(([lat,lon])=>`M${project({lat,lon}).map(n=>n.toFixed(1)).join(' ')}h0`).join(''));
 }
 
 // Where a change has places of its own, those are the ones the map names.
@@ -207,6 +221,7 @@ function landMask() {
 function settleTide(name,date) {
   tideDate=date;
   paintTide(name,date);
+  markNow(name,date);
   if (name==='trade') paintLanes(date);
   const label=$('#tide-year');
   if (label) label.textContent=tides[name].title(Math.floor(date+.001));
@@ -227,17 +242,16 @@ function drawTide() {
   if (!shown || name==='residents') {
     cancelAnimationFrame(tideFrame);
     wash.classList.remove('shown');
+    markNow(null);
     tideShown=tideDate=null;
     if (before!==main.dataset.tide) describeLayers();
     return;
   }
-  // The Black Death crossed Europe in four years, while the story stands still at 1348.
-  const until=name==='plague' && visibleBeat() && year===1348?1351:year;
+  const until=year;
   if (tideShown===name && tideDate===until) return;
   let since=tideShown===name?tideDate:Math.min(until,Math.max(tides[name].from,until-(name==='plague'?4:name==='war'?1:name==='printing'?8:30)));
-  if (until!==year) since=clamp(since,1347,1351);
   // Only playback runs through the years between. A reader who picks a year sees that year at once.
-  else if (!rolling && Math.abs(until-since)>3) since=until;
+  if (!rolling && Math.abs(until-since)>3) since=until;
   cancelAnimationFrame(tideFrame);
   tideShown=name;
   tideDate=since;
@@ -254,6 +268,8 @@ function drawTide() {
 }
 
 function leadLine(name,date) {
+  const {now,tally}=tides[name],at=Math.floor(date+.001);
+  if (tally) return tally(now(at).length,at);
   const names=tides[name].lead?.(date) || [];
   return names.length?`Most: ${names.join(', ')}`:'';
 }
@@ -261,11 +277,11 @@ function leadLine(name,date) {
 function tideKey() {
   const name=$('main').dataset.tide;
   if (!name || name==='residents') return heatKey();
-  const {title,ends,ages,none}=tides[name];
-  if (none && year<tides[name].from) return [`<span class="heat-key none-key"><b>${none}</b></span>`];
-  // Color here tells how recent, not how much, so it is a pair of swatches and not a scale.
-  if (ages) return [`<span class="heat-key age-key ${name}"><b id="tide-year">${title(Math.round(tideDate ?? year))}</b><span class="ages">${ages.map(age=>`<span><i></i><small>${age}</small></span>`).join('')}</span></span>`];
-  return [`<span class="heat-key tide-key ${name}"><b id="tide-year">${title(Math.round(tideDate ?? year))}</b><i></i><small>${ends[0]}</small><small>${ends[1]}</small>${tides[name].lead?`<em id="tide-lead">${leadLine(name,tideDate ?? year)}</em>`:''}</span>`];
+  const {title,inks,ticks,none}=tides[name],date=Math.floor((tideDate ?? year)+.001);
+  if (none && date<tides[name].from) return [`<span class="heat-key none-key"><b>${none}</b></span>`];
+  const bar=inks.map(([at,r,g,b,a])=>`rgb(${r} ${g} ${b}/${a}) ${100*at}%`).join();
+  return [`<span class="heat-key tide-key ${name}"><b id="tide-year">${title(date)}</b><i style="background:linear-gradient(90deg,${bar})"></i>${ticks.map(([word,at])=>
+    `<small${at>.97?' class="end"':''} style="left:${(100*Math.min(1,at)).toFixed(1)}%">${word}</small>`).join('')}<em id="tide-lead">${leadLine(name,date)}</em></span>`];
 }
 
 // Lisbon to Constantinople and Lübeck to Sicily, with sea to spare below for the key.
