@@ -5,6 +5,12 @@ let musicOn=false,playing=null;
 let held=false,storyRunning=false;
 // The piece on its way out and the last short sound. A pause has to reach these too.
 let leaving=null,effect=null;
+// A phone lets a player sound only after a tap has started it once. So the same few players are
+// used throughout, and all are started by the tap that turns the music on.
+const voices=[new Audio(),new Audio()],effectVoice=new Audio();
+const silentSound='data:audio/wav;base64,UklGRkMDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YR8DAACA'+'gICA'.repeat(266);
+// An iPhone leaves the volume to its own buttons, so there a piece can only start and stop.
+const canFade=(()=>{const probe=new Audio();probe.volume=.5;return probe.volume===.5;})();
 const sounding=()=>musicOn && !held;
 const remembered=key=>{try {return localStorage.getItem(key);} catch {return null;}};
 const remember=(key,value)=>{try {localStorage.setItem(key,value);} catch {/* Private windows may refuse. */}};
@@ -19,6 +25,10 @@ function scoreFor(date) {
 
 function fade(audio,to,duration=2600) {
   clearInterval(audio.fading);
+  if (!canFade) {
+    if (!to) audio.pause();
+    return;
+  }
   const from=audio.volume,start=performance.now();
   audio.fading=setInterval(()=>{
     const t=Math.min(1,(performance.now()-start)/duration);
@@ -31,13 +41,24 @@ function fade(audio,to,duration=2600) {
 
 // Some browsers will not stream sound from a file on disk, but can read it whole.
 async function start(audio,file) {
+  audio.file=file;
   try {
     await audio.play();
   } catch (error) {
     if (error.name!=='NotSupportedError') throw error;
     const sound=await (await fetch(file)).blob();
+    if (audio.file!==file) return;
     audio.src=URL.createObjectURL(sound);
     await audio.play();
+  }
+}
+
+function unlockVoices() {
+  for (const audio of [...voices,effectVoice]) {
+    if (audio.unlocked) continue;
+    audio.unlocked=true;
+    audio.src=silentSound;
+    audio.play().catch(()=>{});
   }
 }
 
@@ -52,7 +73,9 @@ function playScore(score) {
     leaving=playing.audio;
     fade(leaving,0);
   }
-  const audio=new Audio(score.file);
+  const audio=voices.find(voice=>voice!==playing?.audio);
+  clearInterval(audio.fading);
+  audio.src=score.file;
   audio.volume=0;
   audio.onended=()=>{
     // Take the next piece of the same years, or begin again.
@@ -114,7 +137,10 @@ function setMusic(on) {
   musicOn=on;
   held=false;
   remember('music',on?'on':'off');
-  if (on) playScore(scoreFor(unstarted?storyStart:year));
+  if (on) {
+    unlockVoices();
+    playScore(scoreFor(unstarted?storyStart:year));
+  }
   else for (const audio of [playing?.audio,leaving,effect]) if (audio && !audio.paused) fade(audio,0,700);
   nameMusic();
 }
@@ -144,7 +170,8 @@ function soundEvent() {
   soundWait=setTimeout(()=>{
     if (!sounding() || clock?.item!==item || !$('main').classList.contains('clock-running')) return;
     heard={index,name};
-    const audio=effect=new Audio();
+    const audio=effect=effectVoice;
+    clearInterval(audio.fading);
     audio.volume=name==='war'?.5:.75;
     audio.src=`sounds/${name}.mp3`;
     start(audio,audio.src).catch(()=>{});

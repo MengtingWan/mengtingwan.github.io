@@ -520,3 +520,10 @@ body {
   .opening #cartouche div button {padding:6px 10px;font-size:14px;white-space:nowrap}
   .opening #cartouche #explore {margin-top:2px;font-size:15px}
 }
+
+/* When anything on the map sheet fades or drifts, the browser paints the whole sheet at once, not only
+   the part that shows. On a phone that takes up to 2.7 GB and the system closes the page, so there the
+   sheet changes at once. What lies above it, such as the seal and the card, still moves. */
+@media (pointer:coarse) {
+  #paper>*,#heatmap canvas {transition:none!important;animation:none!important}
+}
